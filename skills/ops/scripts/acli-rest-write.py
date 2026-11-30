@@ -24,9 +24,8 @@ their product that the file does not name itself): ACLI_REST_WRITE_SITE, ACLI_RE
 ACLI_REST_WRITE_JIRA_TOKEN, ACLI_REST_WRITE_CONFLUENCE_TOKEN (plus ACLI_REST_WRITE_CONFLUENCE_FILE_TOKEN
 for attachment-upload: the granular Confluence token or a classic token with only write:confluence-file). The default file is ~/.claude/atlassian.env
 and must agree with `acli jira auth status`. --env-file names an alternate target (a test site); it must
-be a different site than acli's, and the preview labels it ALTERNATE TARGET. The acli-guard hook
-denies every subagent call of this script; approving a preview covers calls made through it and
-nothing else.
+be a different site than acli's, and the preview labels it ALTERNATE TARGET. Approving a preview
+covers calls made through it and nothing else.
 Operations: Confluence page-create / page-fetch (read-only; writes the base+adf files) / page-update /
 page-delete (to the trash, never purge) / attachment-upload (one image, v1 multipart);
 Jira issue-set / version-create / version-edit / version-delete / issue-delete / filter-create / board-delete / board-property-set.

@@ -11,7 +11,7 @@ check. Local checks:
 ```bash
 python3 -m py_compile skills/*/scripts/*.py
 for f in skills/*/scripts/*.sh; do bash -n "$f"; done
-for t in skills/*/scripts/test_*.py hooks/test_*.py; do python3 "$t" || echo "FAILED: $t"; done
+for t in skills/*/scripts/test_*.py; do python3 "$t" || echo "FAILED: $t"; done
 python3 skills/ops/scripts/md2adf.py somefile.md | python3 skills/ops/scripts/adf2md.py -   # round-trip
 # coverage gate (100% line + branch on the spec engine and its generator; the installed `coverage` CLI runs stdlib scripts):
 ( cd skills/ops/scripts && rm -f /tmp/ak.cov && for t in test_rest_ops_spec.py test_gen_spec_index.py test_acli_rest_write.py test_acli_rest_get.py; do coverage run --branch --data-file=/tmp/ak.cov --append "$t" >/dev/null; done; coverage report --data-file=/tmp/ak.cov --include='*/rest_ops_spec.py,*/gen_spec_index.py' --fail-under=100 --show-missing )
@@ -27,14 +27,8 @@ python3 skills/ops/scripts/md2adf.py somefile.md | python3 skills/ops/scripts/ad
 - `agents/jira-expert.md`, `agents/confluence-expert.md` — preview-then-stop subagents: they hold
   no MCP tools and never fire a mutating acli command; they return the exact command for the main
   thread to run. Each defers the other product's work to its sibling.
-- `hooks/acli-guard.py` (+ `hooks.json`, `test_acli_guard.py`, `testdata/`) — PreToolUse guard
-  that enforces that rule for every subagent while the plugin is enabled, for acli commands and
-  Atlassian MCP tools: deny unless provably a read; main-thread writes prompt. Its corpora are
-  the attack-proposal sets from 0.1.42 (`corpus.tsv`, `multi/`, `tools.json`), 0.1.45
-  (`mcp.json`), 0.1.68 and 0.3.0 (the direct-REST scripts); a new bypass or over-block becomes a row there first. A live copy runs
-  user-level from the operator's dotfiles; change both (script and matcher). Where either is
-  installed, the test suite fails until `~/.claude/hooks/acli-guard.py` and the
-  `~/.claude/settings.json` acli-guard entry both exist and match.
+- No hooks: the `acli-guard` PreToolUse hook was removed in 0.4.38 (owner decision). The agents'
+  preview-then-stop rule is instruction-only.
 - `templates/acceptance-criteria.md` — the one rule both content skills share; referenced, never
   copied (copies drifted across 5+ files before). `templates/writing-rules.md` is the same for wording, and `templates/intake.md` for what to check before a create or update.
 - Scripts: `md2adf.py` (Markdown subset → ADF; nested lists flattened by design, see

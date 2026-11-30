@@ -39,15 +39,9 @@ multi-step work you'd rather hand off than drive call-by-call:
 Both are **preview-then-stop**: neither holds MCP tools, and each is instructed never to
 fire a mutating acli command itself. Each drafts and renders the payload, then returns the
 exact command/call for you to run after review — this plugin's acli and MCP calls hit real
-production Jira/Confluence. Both keep `Bash` for read-only acli, so the plugin enforces the
-acli rule with a hook: inside a subagent (these two or any other), `hooks/acli-guard.py` denies
-a Bash or Monitor acli command unless it is provably a read, any acli mention in a
-context-mode execute or batch call, and any Atlassian MCP tool that isn't a read (`createJiraIssue`,
-`executeWrite`, ...); a main-thread acli or Atlassian MCP write prompts, which blocks it in an
-unattended run. A script the subagent writes and runs is not checked: the hook is a safety net,
-not a wall. The hook runs only while the plugin is enabled; to cover
-sessions where it isn't, register the same script as a user-level PreToolUse hook (matcher and
-settings in `hooks/hooks.json`).
+production Jira/Confluence. Both keep `Bash` for read-only acli. The plugin ships no hook
+(the `acli-guard` PreToolUse hook was removed in 0.4.38): preview-then-stop is an instruction in
+the agents and skills, not an enforced gate.
 
 ## Tickets from the Jira form
 

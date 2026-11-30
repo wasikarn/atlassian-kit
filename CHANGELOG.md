@@ -8,6 +8,11 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.38] — 2026-11-30
+
+### Removed
+- The `acli-guard` PreToolUse hook (`hooks/acli-guard.py`, `hooks/hooks.json`, `test_acli_guard.py`, `testdata/`), by owner decision (CTO item 145). The plugin ships no hook now; the preview-then-stop steps in the skills and agents are unchanged and are instructions, not a gate. README, CLAUDE.md, CI and both agents no longer cite the hook.
+
 ## [0.4.37] — 2026-11-25
 
 ### Fixed

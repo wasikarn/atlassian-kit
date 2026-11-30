@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: python3 -m py_compile skills/*/scripts/*.py hooks/*.py
+      - run: python3 -m py_compile skills/*/scripts/*.py
       - run: 'for f in skills/*/scripts/*.sh; do bash -n "$f"; done'
       - name: ADF round-trip
         run: |
@@ -23,7 +23,7 @@ jobs:
       - name: test suites
         run: |
           fail=0
-          for t in skills/*/scripts/test_*.py hooks/test_*.py; do
+          for t in skills/*/scripts/test_*.py; do
             python3 "$t" || { echo "FAILED: $t"; fail=1; }
           done
           exit $fail
