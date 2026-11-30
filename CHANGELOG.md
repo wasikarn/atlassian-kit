@@ -8,6 +8,11 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.39] — 2026-11-30
+
+### Fixed
+- setup skill: drops the line saying a hook blocks unsafe acli writes while the plugin is enabled; the hook was removed in 0.4.38.
+
 ## [0.4.38] — 2026-11-30
 
 ### Removed
