@@ -23,7 +23,7 @@ case "$2" in
   *)                 MODE=append;  SRC="$2" ;;
 esac
 
-tmp_cur=$(mktemp) tmp_new=$(mktemp) tmp_payload=$(mktemp)
+tmp_cur=$(mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX") tmp_new=$(mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX") tmp_payload=$(mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX")
 trap 'rm -f "$tmp_cur" "$tmp_new" "$tmp_payload"' EXIT
 
 acli jira workitem view "$KEY" --fields description --json > "$tmp_cur"

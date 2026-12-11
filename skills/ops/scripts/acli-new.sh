@@ -22,7 +22,7 @@ fi
 
 source "$SCRIPT_DIR/_dry-run.sh"  # sets DRY_RUN, strips --dry-run from "$@"
 
-tmp=$(mktemp)
+tmp=$(mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
 # md2adf only emits a create payload when -s/-p/-t are present; otherwise a bare

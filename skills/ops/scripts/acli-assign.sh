@@ -24,7 +24,7 @@ fi
 KEY="$1"
 ACCOUNT_ID="$2"
 
-tmp_payload=$(mktemp)
+tmp_payload=$(mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX")
 trap 'rm -f "$tmp_payload"' EXIT
 
 python3 -c "

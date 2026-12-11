@@ -35,7 +35,7 @@ if [ "$DRY_RUN" = "true" ]; then
   exit 0
 fi
 
-TMP="$(mktemp -t acli-set-desc.XXXXXX.json)"
+TMP="$(mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX")"
 trap 'rm -f "$TMP"' EXIT
 # Pass KEY as argv[1] so shell meta-characters (especially single quotes) never
 # reach a Python string literal. ADF arrives via stdin.

@@ -19,6 +19,7 @@ spec = importlib.util.spec_from_file_location("acli_rest_get", Path(__file__).pa
 assert spec and spec.loader
 rg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rg)
+sys.modules["acli_rest_common"].RETRY_DELAY = 0  # GET retries run without sleeping
 
 HOST = "example-site.atlassian.net"
 EMAIL = "op@example.com"

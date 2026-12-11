@@ -8,6 +8,20 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.40] — 2026-12-11
+
+### Fixed
+
+- REST scripts (`acli_rest_common.http_request`, shared by `acli-rest-get.py`, `acli-rest-write.py` and the
+  operations behind them) now send `Accept-Encoding: gzip` and decode a gzip body, and retry a GET up to 4 times
+  when a filtering proxy cuts or drops the connection (`IncompleteRead`, `RemoteDisconnected`, reset, `URLError`).
+  `IncompleteRead` used to escape as a traceback. A write (POST/PUT/DELETE) and any HTTP status are never retried.
+- `acli-assign.sh`, `acli-edit.sh`, `acli-new.sh` and `acli-set-desc.sh` create temp files with
+  `mktemp "${TMPDIR:-/tmp}/atlassian-kit.XXXXXX"`. macOS `mktemp` without a path template (or with `-t`) ignores
+  `$TMPDIR` and writes to `/var/folders`, which a sandbox that allows only `$TMPDIR` blocks.
+- New self-checks: `test_acli_rest_common.py` (local HTTP server that cuts, drops and gzips responses) and
+  `test_tmpdir.py`.
+
 ## [0.4.39] — 2026-11-30
 
 ### Fixed

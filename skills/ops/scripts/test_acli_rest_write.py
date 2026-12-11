@@ -23,6 +23,7 @@ assert spec and spec.loader
 import rest_ops_jira_issues  # noqa: E402  (HERE is on sys.path above)
 rw = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rw)
+sys.modules["acli_rest_common"].RETRY_DELAY = 0  # GET retries run without sleeping
 
 HOST = "example-site.atlassian.net"
 EMAIL = "op@example.com"

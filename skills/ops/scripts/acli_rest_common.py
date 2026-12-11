@@ -1,10 +1,14 @@
 """Shared by acli-rest-get.py and acli-rest-write.py: identity from acli, the env file, one HTTP helper.
 Stdlib only. Nothing here decides what may be sent; each script does that."""
 import base64
+import gzip
+import http.client
 import json
 import pathlib
 import re
 import subprocess
+import time
+import zlib
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,6 +19,10 @@ API_HOST = "api.atlassian.com"
 TIMEOUT = 30
 ENV_FILE = pathlib.Path.home() / ".claude" / "atlassian.env"
 ALLOWED_METHODS = ("GET", "POST", "PUT", "DELETE")
+GET_TRIES = 4  # a filtering proxy can cut a large body mid-read; GET only, a write is never resent
+RETRY_DELAY = 1  # seconds, times the attempt number
+# transport failures: dropped or cut connection (IncompleteRead is an HTTPException, not an OSError), cut gzip
+_NET_ERRORS = (urllib.error.URLError, http.client.HTTPException, OSError, EOFError, zlib.error)
 
 
 class Fatal(Exception):
@@ -78,7 +86,7 @@ def http_request(opener, method, url, auth=None, body=None, content_type="applic
     if method not in ALLOWED_METHODS:
         raise Fatal(f"method {method!r} is not allowed")
     netloc = urllib.parse.urlsplit(url).netloc
-    headers_out = {"Accept": "application/json"}
+    headers_out = {"Accept": "application/json", "Accept-Encoding": "gzip"}
     if auth is not None:
         if netloc != API_HOST:
             raise Fatal(f"refusing to send the credential to {netloc}")
@@ -89,14 +97,26 @@ def http_request(opener, method, url, auth=None, body=None, content_type="applic
     if body is not None:
         headers_out["Content-Type"] = content_type
     req = urllib.request.Request(url, data=body, headers=headers_out, method=method)
-    try:
-        with opener.open(req, timeout=TIMEOUT) as resp:
-            return resp.read().decode()
-    except urllib.error.HTTPError as e:
-        detail = e.read(500).decode(errors="replace")
-        raise HttpError(e.code, netloc, detail) from None
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise NetError(f"request to {netloc} failed: {type(e).__name__}") from None
+    tries = GET_TRIES if method == "GET" else 1
+    for attempt in range(1, tries + 1):
+        try:
+            with opener.open(req, timeout=TIMEOUT) as resp:
+                return _unzip(resp.read()).decode()
+        except urllib.error.HTTPError as e:  # a status is an answer: never retried
+            try:
+                detail = _unzip(e.read()).decode(errors="replace")[:500]
+            except _NET_ERRORS:  # the error body itself was cut: the status is still the answer
+                detail = "(body unreadable)"
+            raise HttpError(e.code, netloc, detail) from None
+        except _NET_ERRORS as e:
+            if attempt == tries:
+                raise NetError(f"request to {netloc} failed: {type(e).__name__}") from None
+            time.sleep(RETRY_DELAY * attempt)
+
+
+def _unzip(raw):
+    """Decode a gzip body (sniffed by magic bytes: JSON or text never starts with them)."""
+    return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
 
 
 def http_get(opener, url, auth=None):
