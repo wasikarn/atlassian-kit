@@ -461,7 +461,7 @@ def _issue_query(path):
 
 
 def test_api_issue_read_defaults_to_a_small_field_list():
-    for path in ("/rest/api/3/issue/DEMO-7", "/rest/api/3/issue/10001"):
+    for path in ("/rest/api/3/issue/DEMO-7", "/rest/api/3/issue/demo-7", "/rest/api/3/issue/10001"):
         q, err = _issue_query(path)
         assert q == {"fields": [rg.ISSUE_FIELDS]}, (path, q)
         assert "fields=*all" in err, err  # the note says how to get the whole issue
@@ -477,6 +477,12 @@ def test_api_issue_read_uses_the_callers_fields_including_all():
         q, err = _issue_query(f"/rest/api/3/issue/DEMO-7?fields={given}")
         assert q == {"fields": [urllib.parse.unquote(given)]}, (given, q)
         assert "fields=*all" not in err
+
+
+def test_api_issue_read_with_an_empty_fields_is_left_as_given():
+    code, out, err, op = run_main(["api", "jira", "/rest/api/3/issue/DEMO-7?fields="], standard_routes(
+        [(f"{JIRA}/rest/api/3/issue/", lambda r: json.dumps({"key": "DEMO-7"}))]))
+    assert code == 0 and op.calls[-1].full_url.endswith("/issue/DEMO-7?fields="), op.calls[-1].full_url
 
 
 def test_api_issue_sub_resources_are_not_given_fields():

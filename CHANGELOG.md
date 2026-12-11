@@ -8,6 +8,13 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.42] — 2026-12-11
+
+### Fixed
+
+- `acli-rest-get.py api jira /rest/api/3/issue/<key>` gives the default `fields=` to a lowercase key too (Jira
+  accepts any case), and leaves an explicit empty `?fields=` as given instead of adding a second `fields`.
+
 ## [0.4.41] — 2026-12-11
 
 ### Fixed

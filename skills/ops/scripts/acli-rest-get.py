@@ -66,7 +66,7 @@ AGILE_READ_RES = tuple(re.compile(p) for p in (
     r"/rest/agile/1[.]0/board/[0-9]+/properties/[A-Za-z0-9_-]+",
 ))
 API_PATH_RE = re.compile(r"^/(rest/api/3/|wiki/api/v2/|wiki/rest/api/)[A-Za-z0-9_?&=%,/*-]*$")
-ISSUE_PATH_RE = re.compile(r"/rest/api/3/issue/([A-Z][A-Z0-9_]+-[0-9]+|[0-9]+)")
+ISSUE_PATH_RE = re.compile(r"/rest/api/3/issue/([A-Z][A-Z0-9_]+-[0-9]+|[0-9]+)", re.I)  # Jira takes any case
 # the default for an issue read: acli-ls.py's columns plus the people, links and dates; no description or comments
 ISSUE_FIELDS = "summary,status,issuetype,priority,assignee,reporter,parent,labels,created,updated"
 V1_PREFIX = "/wiki/rest/api/"  # Confluence v1 reads use the v1 token key, like the v1 writes
@@ -183,7 +183,7 @@ def parse_args(args):
 def _issue_fields(path):
     """Add the default fields= to an issue read whose query names none."""
     bare, _, query = path.partition("?")
-    if not ISSUE_PATH_RE.fullmatch(bare) or "fields" in urllib.parse.parse_qs(query):
+    if not ISSUE_PATH_RE.fullmatch(bare) or "fields" in urllib.parse.parse_qs(query, keep_blank_values=True):
         return path
     print(f"note: issue read limited to fields={ISSUE_FIELDS}; add ?fields=*all for the whole issue",
           file=sys.stderr)
