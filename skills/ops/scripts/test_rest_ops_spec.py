@@ -180,6 +180,16 @@ check("compare: no body is exists-only", spec._compare(None, {"id": "1"}) == "ex
 check("readback: a create with a nested-only body is exists-only", spec._readback(
     lambda p, q: {"id": "11"}, cargs, cbase, '{"scheme": {"id": 1}}', {"self": "/rest/api/3/component/11"}) == "exists")
 
+# an issue GET from jira-call asks for one field: the read-back compares top-level scalars only (id, key, self)
+seen_q = []
+iargs = spec._validate({"op": "createIssue", "body": '{"fields": {"summary": "s"}}'})
+ibase, _ = spec._plan(get_ok, iargs)
+spec._readback(lambda p, q: seen_q.append((p, q)) or {"id": "10001"}, iargs, ibase, '{"fields": {"summary": "s"}}',
+               {"self": "https://x.atlassian.net/rest/api/3/issue/10001"})
+check("readback: an issue self link GETs with fields=summary", seen_q == [("/rest/api/3/issue/10001", {"fields": "summary"})])
+check("params: issue key path gets fields", spec._get_params("/rest/api/3/issue/DEMO-1") == {"fields": "summary"})
+check("params: issue sub-resource and other paths get none", spec._get_params("/rest/api/3/issue/DEMO-1/comment") == {}
+      and spec._get_params("/rest/api/3/issue/createmeta") == {} and spec._get_params("/rest/api/3/component/1") == {})
 check("index was built by this generator schema", spec.load_index()["schema"] == gen.SCHEMA_VERSION)
 for bad in (".", "..", "..."):
     refuses(f"validate: path value {bad!r} walks the URL", {"op": "updateComponent", "path": f"id={bad}", "body": "{}"}, "allowed characters")

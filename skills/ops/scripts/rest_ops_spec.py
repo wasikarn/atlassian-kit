@@ -53,6 +53,9 @@ VALUE_RE = re.compile(r"^[^\x00-\x1f]{1,500}$")
 PATH_VALUE_RE = re.compile(r"^[A-Za-z0-9_.:@-]{1,128}$")
 MAX_BODY = 200_000
 SCALARS = (str, int, float, bool, type(None))
+# a Jira issue GET asks for one field: the plan and read-back use top-level scalars only (id, key, self), and a
+# full issue can pass a filtering proxy's size cut
+ISSUE_PATH_RE = re.compile(r"/rest/api/3/issue/([A-Z][A-Z0-9_]+-[0-9]+|[0-9]+)")
 _INDEXES = {}
 
 
@@ -169,6 +172,10 @@ def _validate(flags, pos=(), cfg=JIRA):
     return args
 
 
+def _get_params(path):
+    return {"fields": "summary"} if ISSUE_PATH_RE.fullmatch(path) else {}
+
+
 def _build_path(op, args):
     path = op["path"]
     for name, v in _kv(args.get("path", [])).items():
@@ -215,7 +222,7 @@ def _plan(get, args, cfg=JIRA):
             base[flag] = True
     if _sibling_get(index, op) is not None:
         try:
-            cur = get(path, {})
+            cur = get(path, _get_params(path))
             base["exists"] = True
             if isinstance(cur, dict):
                 base["current"] = {k: v for k, v in cur.items() if isinstance(v, SCALARS)}
@@ -292,7 +299,7 @@ def _readback(get, args, base, body_text, result, cfg=JIRA):
         if sibling is None:
             raise Fatal("no GET on this path to confirm the delete")
         try:
-            get(path, {})
+            get(path, _get_params(path))
         except HttpError as e:
             if e.code == 404:
                 return True
@@ -300,15 +307,15 @@ def _readback(get, args, base, body_text, result, cfg=JIRA):
         return False
     sent = json.loads(body_text) if body_text and body_text != "null" else None
     if sibling is not None and isinstance(sent, dict):
-        cur = get(path, {})
+        cur = get(path, _get_params(path))
         if _comparable(sent, cur):
             return _compare(sent, cur)
     got = _self_path(result, cfg)
     if got:
-        return _compare(sent, get(got, {}))
+        return _compare(sent, get(got, _get_params(got)))
     new_id = str(result.get("id", "")) if isinstance(result, dict) else ""
     if op["method"] == "POST" and PATH_VALUE_RE.match(new_id) and new_id.strip(".") and _item_get(index, op):
-        return _compare(sent, get(f"{path}/{new_id}", {}))
+        return _compare(sent, get(f"{path}/{new_id}", _get_params(f"{path}/{new_id}")))
     raise Fatal("this operation has no read-back the index can derive; check the result in the product")
 
 

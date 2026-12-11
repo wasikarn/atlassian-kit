@@ -8,6 +8,23 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.41] — 2026-12-11
+
+### Fixed
+
+- REST requests (`acli_rest_common.KeepAliveOpener`, now the default opener of `acli-rest-get.py` and
+  `acli-rest-write.py`) go through `http.client` over a keep-alive connection instead of `urllib`, which always sent
+  `Connection: close`. The macOS sandbox proxy cuts a body when the upstream closes after it
+  (anthropics/claude-code#99650). The opener honours `https_proxy`/`http_proxy` (tunnel, with `Proxy-Authorization`
+  from the proxy URL) and `NO_PROXY`, closes the connection after reading the body, and still never follows a
+  redirect. gzip and the GET retry stay; writes are still never retried.
+- Every Jira issue GET now sends a `fields=` list, so the response stays under the proxy's size cut:
+  `issue-set` plan and read-back ask for `priority,fixVersions,versions,parent,environment`, its parent check for
+  `summary`; `jira-call` plan and read-back on an issue path ask for `summary` (only top-level scalars are compared).
+  `acli-rest-get.py api jira /rest/api/3/issue/KEY` without `fields=` asks for
+  `summary,status,issuetype,priority,assignee,reporter,parent,labels,created,updated` and says so on stderr;
+  `?fields=*all` (now accepted by the path check) returns the whole issue, any other `fields=` is used as given.
+
 ## [0.4.40] — 2026-12-11
 
 ### Fixed

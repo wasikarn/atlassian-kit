@@ -6,6 +6,9 @@
   acli-rest-get.py createmeta PROJECT-KEY [ISSUETYPE-ID]
   acli-rest-get.py api <jira|confluence> <PATH>   (raw GET-only read; jira /rest/api/3/*, confluence /wiki/api/v2/*)
 
+An issue read (api jira /rest/api/3/issue/KEY) with no fields= in its query gets fields=ISSUE_FIELDS, so the
+response stays under the size a filtering proxy cuts; ?fields=*all returns the whole issue, ?fields=a,b those fields.
+
 Identity: site and email come from `acli jira auth status` only. The token is read from
 ~/.claude/atlassian.env, which must be mode 600 and hold the keys written for that identity:
 for jira (and the three lookups) the read trio
@@ -62,7 +65,10 @@ AGILE_READ_RES = tuple(re.compile(p) for p in (
     r"/rest/agile/1[.]0/board/[0-9]+/(configuration|properties|features)",
     r"/rest/agile/1[.]0/board/[0-9]+/properties/[A-Za-z0-9_-]+",
 ))
-API_PATH_RE = re.compile(r"^/(rest/api/3/|wiki/api/v2/|wiki/rest/api/)[A-Za-z0-9_?&=%,/-]*$")
+API_PATH_RE = re.compile(r"^/(rest/api/3/|wiki/api/v2/|wiki/rest/api/)[A-Za-z0-9_?&=%,/*-]*$")
+ISSUE_PATH_RE = re.compile(r"/rest/api/3/issue/([A-Z][A-Z0-9_]+-[0-9]+|[0-9]+)")
+# the default for an issue read: acli-ls.py's columns plus the people, links and dates; no description or comments
+ISSUE_FIELDS = "summary,status,issuetype,priority,assignee,reporter,parent,labels,created,updated"
 V1_PREFIX = "/wiki/rest/api/"  # Confluence v1 reads use the v1 token key, like the v1 writes
 V1_TOKEN_KEY = "ACLI_REST_WRITE_CONFLUENCE_V1_TOKEN"
 
@@ -163,14 +169,25 @@ def parse_args(args):
         if not agile_ok and (not API_PATH_RE.match(path) or (rest[0] == "jira" and not path.startswith("/rest/api/3/")) \
                 or (rest[0] == "confluence" and not path.startswith(("/wiki/api/v2/", V1_PREFIX)))):
             raise Fatal(f"not an api path: path must start with /rest/api/3/ (jira), /wiki/api/v2/ or "
-                        f"/wiki/rest/api/ (confluence), alphanumerics + ?&=%,/ only: {path!r}")
+                        f"/wiki/rest/api/ (confluence), alphanumerics + ?&=%,/* only: {path!r}")
         if not agile_ok and ("." in path or "." in urllib.parse.unquote(path)):
             raise Fatal(f"not an api path: dots are not allowed in or decoded into it: {path!r}")
         product = rest[0]
+        path = _issue_fields(path) if product == "jira" else path
         key = V1_TOKEN_KEY if path.startswith(V1_PREFIX) else None
         return (lambda opener, run, env_file=ENV_FILE: read_session(opener, run, env_file, product, key)), \
-            api_read, (rest[1],)
+            api_read, (path,)
     raise Fatal(USAGE)
+
+
+def _issue_fields(path):
+    """Add the default fields= to an issue read whose query names none."""
+    bare, _, query = path.partition("?")
+    if not ISSUE_PATH_RE.fullmatch(bare) or "fields" in urllib.parse.parse_qs(query):
+        return path
+    print(f"note: issue read limited to fields={ISSUE_FIELDS}; add ?fields=*all for the whole issue",
+          file=sys.stderr)
+    return f"{bare}?{query + '&' if query else ''}fields={ISSUE_FIELDS}"
 
 
 def api_read(get, path):

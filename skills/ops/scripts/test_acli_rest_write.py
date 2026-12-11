@@ -585,8 +585,12 @@ def jira_routes(state=None):
             return json.dumps(VERSIONS)
         if method == "GET" and u.endswith("/project/DEMO"):
             return json.dumps({"id": "10001", "key": "DEMO", "name": "Demo"})
-        if method == "GET" and "/issue/DEMO-1" in u:
-            return json.dumps(state["issue"])
+        if method == "GET" and "/issue/DEMO-1" in u:  # like Jira: only the fields asked for, all when none
+            want = urllib.parse.parse_qs(urllib.parse.urlsplit(req.full_url).query).get("fields", ["*all"])[0]
+            issue = state["issue"]
+            if want != "*all":
+                issue = dict(issue, fields={k: v for k, v in issue["fields"].items() if k in want.split(",")})
+            return json.dumps(issue)
         if method == "GET" and "/issue/DEMO-2" in u:
             return json.dumps({"id": "10002", "key": "DEMO-2", "fields": {}})
         if method == "PUT" and "/issue/" in u:
@@ -682,6 +686,35 @@ def test_issue_set_parent_and_environment_flags_are_carryable():
     body = json.loads(data["body_text"])
     assert body["fields"]["parent"] == {"key": "DEMO-2"}
     assert body["fields"]["environment"]["content"][0]["content"][0]["text"] == "prod"
+
+
+def _issue_gets(op):
+    return [(urllib.parse.urlsplit(r.full_url).path.rsplit("/", 1)[-1],
+             urllib.parse.parse_qs(urllib.parse.urlsplit(r.full_url).query))
+            for r in op.calls if r.get_method() == "GET" and "/rest/api/3/issue/" in r.full_url]
+
+
+def test_issue_set_reads_only_the_fields_it_uses():
+    want = {"fields": ["priority,fixVersions,versions,parent,environment"]}
+    code, out, err, op = run_issue_set(["--priority", "High", "--parent", "DEMO-2"], jira_routes(state={"issue": ISSUE}))
+    assert code == 0, err
+    assert _issue_gets(op) == [("DEMO-1", want), ("DEMO-2", {"fields": ["summary"]})], _issue_gets(op)
+    path, conf = request_path(out), confirm_of(out)
+    issue_state = {"issue": ISSUE}
+    routes = jira_routes(issue_state)
+    orig = routes[0][1]
+
+    def route2(req):  # the read-back after the PUT sees the new state
+        if req.get_method() == "PUT":
+            issue_state["issue"] = dict(ISSUE, fields=dict(ISSUE["fields"], priority={"name": "High"},
+                                                           parent={"key": "DEMO-2"}))
+        return orig(req)
+
+    routes[0] = (JIRA, route2)
+    code, out2, err2, op2 = run(["apply", str(path), "--confirm", conf], routes + [tenant_route()], env=env_conf())
+    assert code == 0, err2
+    gets = _issue_gets(op2)
+    assert gets and all(g == ("DEMO-1", want) for g in gets if g[0] == "DEMO-1"), gets
 
 
 def test_version_create_builds_project_id_and_posts_the_version():

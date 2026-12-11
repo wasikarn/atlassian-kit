@@ -144,14 +144,6 @@ def test_credential_is_refused_for_any_host_but_api_atlassian_com():
     assert op.calls == [], "no request may be made"
 
 
-def test_default_opener_refuses_to_build_a_follow_up_request_for_a_3xx():
-    handlers = [h for h in rg.default_opener().handlers if isinstance(h, urllib.request.HTTPRedirectHandler)]
-    assert len(handlers) == 1, "exactly one redirect handler, ours"
-    req = urllib.request.Request("https://api.atlassian.com/x")
-    for status in (301, 302, 303, 307, 308):
-        assert handlers[0].redirect_request(req, None, status, "", {}, "https://evil.example.com/") is None
-
-
 def test_a_redirect_is_fatal_not_followed():
     code, out, err, _ = run_main(["find-user", "x"], standard_routes(
         [(f"{JIRA}/rest/api/3/user/search",
@@ -457,6 +449,39 @@ def test_api_accepts_comma_and_percent_params():
         assert code == 0, (path, err)
         assert any(r.full_url.startswith(url) for r in op.calls), path
         assert all(r.get_method() == "GET" for r in op.calls)
+
+
+def _issue_query(path):
+    code, out, err, op = run_main(["api", "jira", path], standard_routes(
+        [(f"{JIRA}/rest/api/3/issue/", lambda r: json.dumps({"key": "DEMO-7"}))]))
+    assert code == 0, err
+    issue = [r for r in op.calls if "/rest/api/3/issue/" in r.full_url]
+    assert len(issue) == 1, [r.full_url for r in op.calls]
+    return urllib.parse.parse_qs(urllib.parse.urlsplit(issue[0].full_url).query), err
+
+
+def test_api_issue_read_defaults_to_a_small_field_list():
+    for path in ("/rest/api/3/issue/DEMO-7", "/rest/api/3/issue/10001"):
+        q, err = _issue_query(path)
+        assert q == {"fields": [rg.ISSUE_FIELDS]}, (path, q)
+        assert "fields=*all" in err, err  # the note says how to get the whole issue
+
+
+def test_api_issue_read_keeps_other_params_and_adds_fields():
+    q, _ = _issue_query("/rest/api/3/issue/DEMO-7?expand=names")
+    assert q == {"expand": ["names"], "fields": [rg.ISSUE_FIELDS]}, q
+
+
+def test_api_issue_read_uses_the_callers_fields_including_all():
+    for given in ("*all", "%2Aall", "description,summary"):
+        q, err = _issue_query(f"/rest/api/3/issue/DEMO-7?fields={given}")
+        assert q == {"fields": [urllib.parse.unquote(given)]}, (given, q)
+        assert "fields=*all" not in err
+
+
+def test_api_issue_sub_resources_are_not_given_fields():
+    q, _ = _issue_query("/rest/api/3/issue/DEMO-7/comment?startAt=0&maxResults=20")
+    assert q == {"startAt": ["0"], "maxResults": ["20"]}, q
 
 
 def test_issue_type_id_that_is_not_digits_is_rejected_before_any_request():

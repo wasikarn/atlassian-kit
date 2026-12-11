@@ -14,6 +14,8 @@ from rest_write_base import (
 
 # --- operation: issue-set (Jira) --------------------------------------------
 
+# the issue fields issue-set reads (plan state and read-back); a full issue can pass a filtering proxy's size cut
+ISSUE_SET_FIELDS = "priority,fixVersions,versions,parent,environment"
 CHANGE_FLAGS = {"priority", "parent", "environment-adf", "add-fix-version", "remove-fix-version",
                 "add-affects-version", "remove-affects-version"}
 
@@ -42,7 +44,7 @@ def _validate_issue_set(flags, pos=()):
 
 def _plan_issue_set(get, args):
     key = str(args["key"])
-    current = (get(f"/rest/api/3/issue/{key}", {}).get("fields", {}) or {})
+    current = (get(f"/rest/api/3/issue/{key}", {"fields": ISSUE_SET_FIELDS}).get("fields", {}) or {})
     def cur_names(field):
         rows = current.get(field) or []
         return sorted({str(r.get("name")) for r in rows if isinstance(r, dict)})
@@ -58,7 +60,7 @@ def _plan_issue_set(get, args):
             raise Fatal(f"priority {args['priority']!r} is not one of {sorted(names)}")
         fields["priority"] = {"name": args["priority"]}
     if "parent" in args:
-        parent = get(f"/rest/api/3/issue/{args['parent']}", {})
+        parent = get(f"/rest/api/3/issue/{args['parent']}", {"fields": "summary"})  # only its key is read
         if str(parent.get("key")) == key:
             raise Fatal("an issue cannot be its own parent")
         fields["parent"] = {"key": str(args["parent"])}
@@ -111,7 +113,7 @@ def _send_issue_set(http, args, base, body_text):
 
 
 def _readback_issue_set(get, args, base, body_text, result):
-    return _issue_matches(get(f"/rest/api/3/issue/{args['key']}", {}), json.loads(body_text))
+    return _issue_matches(get(f"/rest/api/3/issue/{args['key']}", {"fields": ISSUE_SET_FIELDS}), json.loads(body_text))
 
 
 # --- operation: version-create (Jira) ---------------------------------------

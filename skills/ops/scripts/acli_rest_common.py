@@ -20,6 +20,7 @@ TIMEOUT = 30
 ENV_FILE = pathlib.Path.home() / ".claude" / "atlassian.env"
 ALLOWED_METHODS = ("GET", "POST", "PUT", "DELETE")
 GET_TRIES = 4  # a filtering proxy can cut a large body mid-read; GET only, a write is never resent
+USER_AGENT = f"Python-urllib/{urllib.request.__version__}"  # what urllib sent before the keep-alive opener
 RETRY_DELAY = 1  # seconds, times the attempt number
 # transport failures: dropped or cut connection (IncompleteRead is an HTTPException, not an OSError), cut gzip
 _NET_ERRORS = (urllib.error.URLError, http.client.HTTPException, OSError, EOFError, zlib.error)
@@ -41,13 +42,72 @@ class NetError(Fatal):
     """No usable answer: timeout, refused or dropped connection. Whether the server acted is unknown."""
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None  # a 3xx then raises HTTPError: never follow it with the credential attached
+class _Response:
+    """The body of one response; reading it, or leaving the with block, closes the connection."""
+
+    def __init__(self, conn, resp):
+        self._conn, self._resp = conn, resp
+
+    def read(self, *_):
+        try:
+            return self._resp.read()
+        finally:
+            self._conn.close()
+
+    def close(self):
+        self._conn.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+class KeepAliveOpener:
+    """urllib-shaped opener on http.client that never sends `Connection: close`: the macOS sandbox proxy cuts a
+    body when the upstream closes after it (anthropics/claude-code#99650). A 3xx is an HTTPError, never followed."""
+
+    def __init__(self, proxies=None):
+        self.proxies = urllib.request.getproxies_environment() if proxies is None else proxies
+
+    def connection(self, url, timeout):
+        """(connection, request target, extra headers) for url: through the env proxy unless NO_PROXY covers it."""
+        u = urllib.parse.urlsplit(url)
+        cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+        path = urllib.parse.urlunsplit(("", "", u.path or "/", u.query, ""))
+        proxy = self.proxies.get(u.scheme)
+        if not proxy or urllib.request.proxy_bypass_environment(u.hostname, self.proxies):
+            return cls(u.hostname, u.port, timeout=timeout), path, {}
+        # shortcut: the proxy itself is spoken to in plain HTTP, as urllib does; an https:// proxy URL is not TLS'd
+        p = urllib.parse.urlsplit(proxy if "://" in proxy else "http://" + proxy)
+        auth = {}
+        if p.username is not None:
+            raw = f"{urllib.parse.unquote(p.username)}:{urllib.parse.unquote(p.password or '')}"
+            auth = {"Proxy-Authorization": "Basic " + base64.b64encode(raw.encode()).decode()}
+        if u.scheme == "https":
+            conn = cls(p.hostname, p.port or 80, timeout=timeout)
+            conn.set_tunnel(u.hostname, u.port or 443, headers=auth)
+            return conn, path, {}
+        return http.client.HTTPConnection(p.hostname, p.port or 80, timeout=timeout), url, auth
+
+    def open(self, req, timeout=None):
+        conn, target, extra = self.connection(req.full_url, timeout)
+        try:
+            conn.request(req.get_method(), target, body=req.data,
+                         headers={"User-Agent": USER_AGENT, **dict(req.header_items()), **extra})
+            resp = conn.getresponse()
+        except BaseException:
+            conn.close()
+            raise
+        out = _Response(conn, resp)
+        if resp.status >= 300:
+            raise urllib.error.HTTPError(req.full_url, resp.status, resp.reason, resp.headers, out)
+        return out
 
 
 def default_opener():
-    return urllib.request.build_opener(_NoRedirect)
+    return KeepAliveOpener()
 
 
 def run_command(cmd, spawn=subprocess.run):
