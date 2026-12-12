@@ -19,7 +19,7 @@ Run it on every prose field (summary, reason, scope, impact, context, notes). Do
 4. One name per thing: pick one term for each object and repeat it, do not rotate synonyms.
 5. Name the actor ("ระบบ log เก่าถูกลบทุกคืน" becomes who or what deletes them) unless it is unknown or does not matter.
 6. Delete a section that has nothing real in it. A required section is never deleted; write `ไม่ทราบ` instead.
-7. A path or link the reader cannot open is not a reference. A file on someone's machine or in a team folder (`squads/...`, `~/...`, `/Users/...`) is named in plain words ("เอกสารภายในทีม") or left out; a repo and PR number or a Jira key stays. The same goes for the name of an internal team or bot the reader does not know ("SecAudit", "Tech Lead (L5)"): write the role in plain words ("ทีม security review").
+7. A path or link the reader cannot open is not a reference. A file on someone's machine or in a team folder (`squads/...`, `~/...`, `/Users/...`) is named in plain words ("เอกสารภายในทีม") or left out; a repo and PR number or a Jira key stays. The same goes for the name of an internal team or bot the reader does not know ("SecAudit", "Tech Lead (L5)"): write the role in plain words ("ทีม security review"). An internal code such as a finding or gate id ("F4", "G-B", "R6") is cut, or named by what it says, unless the reader can look it up.
 8. Read the draft once as the named reader with nothing else open. A term you cannot place, or a step you cannot perform from the page, is explained, cut or named as `ไม่ทราบ`.
 
 ## Pass 2: remove what reads as AI-written
