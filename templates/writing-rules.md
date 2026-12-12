@@ -11,7 +11,7 @@ The one place that says how to word text a content template asks you to write (J
 
 ## Pass 1: say it so the reader can act
 
-Run it on every prose field (summary, reason, scope, impact, context, notes). Done when each line passes all seven checks.
+Run it on every prose field (summary, reason, scope, impact, context, notes). Done when each line passes all eight checks.
 
 1. Name the reader and the job. A ticket reader is a PO, QA or developer who must finish or verify the work without asking you.
 2. Use the user's specifics: numbers, screen names, error text, IDs, file paths. Write what fails and when ("ขึ้น 'สำเร็จ' แต่ยอดยัง 500 บาท"), not that something "ทำงานผิดพลาด". Say what a thing does, not how it feels. A sentence that could sit unchanged in another project's ticket gets cut or made specific.
@@ -19,7 +19,8 @@ Run it on every prose field (summary, reason, scope, impact, context, notes). Do
 4. One name per thing: pick one term for each object and repeat it, do not rotate synonyms.
 5. Name the actor ("ระบบ log เก่าถูกลบทุกคืน" becomes who or what deletes them) unless it is unknown or does not matter.
 6. Delete a section that has nothing real in it. A required section is never deleted; write `ไม่ทราบ` instead.
-7. Read the draft once as the named reader with nothing else open. A term you cannot place, or a step you cannot perform from the page, is explained, cut or named as `ไม่ทราบ`.
+7. A path or link the reader cannot open is not a reference. A file on someone's machine or in a team folder (`squads/...`, `~/...`, `/Users/...`) is named in plain words ("เอกสารภายในทีม") or left out; a repo and PR number or a Jira key stays.
+8. Read the draft once as the named reader with nothing else open. A term you cannot place, or a step you cannot perform from the page, is explained, cut or named as `ไม่ทราบ`.
 
 ## Pass 2: remove what reads as AI-written
 
