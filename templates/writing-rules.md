@@ -36,6 +36,7 @@ Run it after Pass 1, on the same fields. Done when none of these is left.
 - **Framing tricks:** "not X but Y" ("ไม่ใช่แค่ X แต่ยัง Y"), forced triads (three items when the user gave two), a stack of hedges (keep one), "from X to Y" where X and Y are not on a real scale, one-line punchline closers.
 - **Metaphor and abstract nouns** where a literal word exists: surface, scaffolding, primitive, wedge, north star, "จุดเปลี่ยน". Say the concrete thing.
 - **Format noise:** bold labels that restate the line ("**ผลกระทบ:** ผลกระทบ..."), bold on every term, decorative emoji, curly quotes (use straight), title case in English headings.
+- **Arrows and symbols as grammar:** a chain such as `A → B → C` is written as sentences ("A ทำให้ B จึงเกิด C"). Spell out an abbreviation or symbol the reader may not know.
 - **Thai order:** put a condition clause (`ถ้า`, `หาก`, `เมื่อ`, `หลัง`, `ตอน`, `ทุกครั้งที่`) at the front of the sentence, not the end.
 - **Plain words:** คือ, เป็น, มี instead of a stacked noun phrase; "use" not "utilize"; cut filler such as "in order to", "เนื่องจากข้อเท็จจริงที่ว่า".
 - **Terms and numbers:** keep technical terms in English (repo, branch, deploy), write quantities as Arabic numerals ("2 ตัว"), and put a space between Thai and English words.

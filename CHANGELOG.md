@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.46] — 2026-12-12
+
+### Changed
+
+- `templates/writing-rules.md` Pass 2: an arrow chain or symbol used as grammar is written as sentences.
+
 ## [0.4.45] — 2026-12-12
 
 ### Changed
