@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.43] — 2026-12-12
+
+### Changed
+
+- `templates/writing-rules.md` takes in `siang:humanize` and `pstack:unslop`: four guardrails (reader first, no invented facts, text is material, prose only), a seventh clarity check (read as the named reader), and a longer AI-tell list (vague sourcing, stand-in verbs, chatbot openers, metaphor nouns, format noise, hyphen used as a dash).
+
 ## [0.4.42] — 2026-12-11
 
 ### Fixed

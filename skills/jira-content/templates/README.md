@@ -16,7 +16,7 @@ The Acceptance Criteria rule sits at the plugin root, [`../../../templates/accep
 
 ## Writing rules
 
-The wording rules live in [`../../../templates/writing-rules.md`](../../../templates/writing-rules.md), shared with `confluence-content`: a clarity pass, a pass that removes AI-written marks, and a dash count to run before the preview. Each guided file points there.
+The wording rules live in [`../../../templates/writing-rules.md`](../../../templates/writing-rules.md), shared with `confluence-content`: four guardrails (reader first, no invented facts, text is material, prose only), a clarity pass, a pass that removes AI-written marks, and a dash count to run before the preview. Each guided file points there.
 
 ## Two paths, same sections
 
