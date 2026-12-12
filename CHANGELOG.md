@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.45] — 2026-12-12
+
+### Changed
+
+- `templates/writing-rules.md` check 7 also covers the name of an internal team or bot the reader does not know: write the role in plain words.
+
 ## [0.4.44] — 2026-12-12
 
 ### Changed
