@@ -63,4 +63,9 @@ Write in Thai with this structure. Fill each section from the Step 1 answers onl
 
 An Epic has Success Criteria, not Acceptance Criteria. Epic-level outcomes are not per-scenario, so do not force them into the กำหนดให้/เมื่อ/ผลลัพธ์ shape.
 
+Weak and strong versions of a Success Criteria line:
+
+- Weak: "ลูกค้ามีประสบการณ์สั่งซื้อที่ดีขึ้น"
+- Strong: "ยอดคงเหลือถูกหักทันทีที่ลูกค้ายืนยันการสั่งซื้อ ในทุกช่องทางการขาย"
+
 Next: `SKILL.md` Step 3 (metadata: issue type `Epic`, priority `Medium` by default), then Step 4 (preview) and Step 5 (create).

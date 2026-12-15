@@ -8,6 +8,13 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.48] — 2026-12-15
+
+### Changed
+
+- `skills/jira-content/templates/epic.md` gains a weak and strong Success Criteria pair. A/B on two Epic inputs with vague criteria: before, Success Criteria was all `ไม่ทราบ`; after, the draft carries yes/no lines restated from the given scope and keeps the vague ones as `ไม่ทราบ`.
+- `skills/confluence-content/templates/confluence-spec.md` gains a done check (no placeholder left, each R# has a user story and an AC, empty optional sections deleted). A/B on a thin Spec input: before, empty Non-goals stayed as `ไม่ทราบ`; after, the section is deleted.
+
 ## [0.4.47] — 2026-12-12
 
 ### Changed
