@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.49] — 2026-12-15
+
+### Changed
+
+- Reverted the 0.4.48 done check in `skills/confluence-content/templates/confluence-spec.md`. Two more A/B runs per arm did not replicate the effect: empty Non-goals was deleted in 1 of 3 runs before the change and 2 of 3 after, which is noise.
+
 ## [0.4.48] — 2026-12-15
 
 ### Changed

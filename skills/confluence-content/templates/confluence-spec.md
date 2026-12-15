@@ -2,8 +2,6 @@
 
 Loaded by `atlassian-kit:confluence-content` Step 1–2. AC format/register/coverage rules live in
 [`acceptance-criteria.md`](../../../templates/acceptance-criteria.md), single source, don't restate.
-Done when no `[ ]` or `< >` placeholder is left, every R# has its user story line and at least 1 AC,
-and every optional section with nothing real in it is deleted.
 
 ## 🎯 เหตุผลทางธุรกิจ (Business reason)
 
