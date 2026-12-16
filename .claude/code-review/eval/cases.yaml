@@ -24,6 +24,19 @@ cases:
     head: b1d7e9e85a71bc6862049bdc918cdb4dcd679ca8
     expected_findings: []
     source: "healthy control, docs only"
+    labels:
+      - answer: not_worth_raising
+        file: CHANGELOG.md
+        line: 11
+        summary: "The change edits shipped plugin docs (`skills/acli/SKILL.md`, `skills/confluence-content/SKILL.md`, `skills/acli/examples/README.md`, the mermaid script docstring) and rewrites the 0.1.35 changelog entry, but `version` stays at 0.1.35. `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.jso… [+219 chars]"
+      - answer: real
+        file: skills/acli/examples/README.md
+        line: 89
+        summary: "The reworded paragraph now says the v2 `body.format` can be \"html\", \"markdown\" or \"adf\". The rest of this diff, in `skills/acli/SKILL.md` and `skills/confluence-content/SKILL.md`, says Atlassian's v2 examples show only \"markdown\" and that \"adf\" must be confirmed in the live schema first. The README … [+205 chars]"
+      - answer: real
+        file: skills/confluence-content/SKILL.md
+        line: 138
+        summary: "The mermaid flow's v2 read (`content_format=\"adf\"`) is shown as a normal call, but the diff now says (line 208-210) that `\"adf\"` is not in Atlassian's examples and may be rejected. The caveat appears only in the edit flow and in a later \"v2 status\" paragraph (line 148). The macro check for a v2 page… [+209 chars]"
 
   - name: sha-392323c
     base: 7c7d90f4e53b48c1f46d81cbfe5be22a25dbf963
