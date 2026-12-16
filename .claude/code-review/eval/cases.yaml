@@ -61,3 +61,24 @@ cases:
         summary: "The api path pattern allows the percent sign, although the docs promise no dots. A percent-encoded dot segment passes the check and the server decodes it, so the request leaves the allowed prefix while the credential is attached."
         failure_scenario: "The path \"/rest/api/3/%2e%2e/%2e%2e/rest/api/2/myself\" passes the pattern, and the request goes to a different endpoint than the documented prefix."
     source: fixed in c89eb128
+
+  - name: sha-05f4335
+    base: b2eeef99d4c8cfadb15764bfe4dc78553be5c64a
+    head: 05f4335c9e3f1f4dd4dcf08a0fe1f2cbc92d32e5
+    expected_findings:
+      - file: skills/ops/scripts/rest_ops_jira_spec.py
+        line: 28
+        severity: important
+        summary: "The path-value pattern allows dots, so the values \".\" and \"..\" pass the check. They are put into the request URL and walk it, with the credential attached."
+        failure_scenario: "A call passes \"..\" as the issue key of an operation shaped like /rest/api/3/issue/{key}. The request goes to the parent path, a different endpoint than the plan shows."
+    source: fixed in cd7d63e2
+  - name: sha-73cae08
+    base: 0fbeca2eae91339a1f1eac10782b4156b79d7829
+    head: 73cae087fe5d731cbcec61fe450e05889b8806a6
+    expected_findings:
+      - file: skills/ops/scripts/acli-reformat.py
+        line: 128
+        severity: important
+        summary: "A section line made of several marked nodes is rebuilt as a plain heading, so its marks (links, bold) are dropped without a warning. The apply step then writes the description without that formatting."
+        failure_scenario: "The description has a section line \"Test Data\" where one word carries a link. After the apply step the heading is plain text and the link is gone."
+    source: fixed in e0b1b3c3
