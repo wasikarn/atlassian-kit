@@ -1,0 +1,63 @@
+cases:
+  - name: sha-0fbeca2
+    base: fe4bb2ad533ddb9baa3cda463cca83d6cfc34e4f
+    head: 0fbeca2eae91339a1f1eac10782b4156b79d7829
+    expected_findings:
+      - file: skills/ops/scripts/acli-reformat.py
+        line: 122
+        severity: important
+        summary: "A section line with mixed marks is not treated as a heading, so the previous section never ends. An Env bullet under a later section is read as the Environment value."
+        failure_scenario: "The description reads \"Environment / Device: phone / Test Data (partly bold) / Env: prod / Actual Result\". The apply step sets the Environment field to prod, although that line sits under Test Data."
+    source: fixed in 73cae087
+  - name: sha-1fffdba
+    base: 4ad258235906a80072870e292b85de205e0e79bd
+    head: 1fffdba2282a06bab9ebaac88047ac0244cb62bf
+    expected_findings:
+      - file: skills/ops/scripts/acli-reformat.py
+        line: 52
+        severity: important
+        summary: "The line reader joins only the text of each node and drops its marks (links, bold). The apply step then replaces the description with plain text, so formatting is lost."
+        failure_scenario: "A Bug description has a linked \"see runbook\" under Steps to Reproduce. After the apply step the link is plain text."
+    source: fixed in 0fbeca2e
+  - name: sha-b1d7e9e
+    base: 5a6b83944dc94d73388154851beef25fd575312d
+    head: b1d7e9e85a71bc6862049bdc918cdb4dcd679ca8
+    expected_findings: []
+    source: "healthy control, docs only"
+
+  - name: sha-392323c
+    base: 7c7d90f4e53b48c1f46d81cbfe5be22a25dbf963
+    head: 392323c287775787975b726f5d0cb7a69239c261
+    expected_findings:
+      - file: skills/acli/scripts/acli-rest-get.py
+        line: 156
+        severity: important
+        summary: "The issue-type id is put into the request path without a check, while the credential is attached to the request. A value with path segments reaches another endpoint with the token. Arguments are also validated only after the acli and Keychain calls have run."
+        failure_scenario: "Running createmeta PROJ with the id \"../../../../rest/api/3/myself\" sends the Basic-auth header to a different Jira endpoint than createmeta."
+    source: fixed in 5ef76291
+  - name: sha-2dc0753
+    base: c6aecb466ae11156a5db281a0ceb09531da0c839
+    head: 2dc0753d94945fac1abb1157308f41c4167c2e93
+    expected_findings:
+      - file: skills/acli/scripts/acli-rest-write.py
+        line: 769
+        severity: important
+        summary: "The board property key pattern allows dots, so a key of dots reaches the request URL as a path segment. The read-back also lets HTTP and network errors escape after the write was sent, so the user sees a traceback and not a sent-but-unverified result."
+        failure_scenario: "The user sets a board property with the key \"a..b\". If the read-back then gets a 502, the script ends in a traceback and the user believes the write failed, though it was sent."
+    source: fixed in 1ba7c1b2
+  - name: sha-19b6cd3
+    base: 63684da04efd5c5f8e2b6c385e3e3ebc122118be
+    head: 19b6cd3525726889f01f2b5cd9a534c2f01af711
+    expected_findings: []
+    source: "healthy control, docs only"
+
+  - name: sha-db0ff54
+    base: 451597c2c20516b1fa7211c1b6676ac4ffd46cee
+    head: db0ff5456a28db14acd0ef62d9276aad75861d46
+    expected_findings:
+      - file: skills/acli/scripts/acli-rest-get.py
+        line: 52
+        severity: important
+        summary: "The api path pattern allows the percent sign, although the docs promise no dots. A percent-encoded dot segment passes the check and the server decodes it, so the request leaves the allowed prefix while the credential is attached."
+        failure_scenario: "The path \"/rest/api/3/%2e%2e/%2e%2e/rest/api/2/myself\" passes the pattern, and the request goes to a different endpoint than the documented prefix."
+    source: fixed in c89eb128
