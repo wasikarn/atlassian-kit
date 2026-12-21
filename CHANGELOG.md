@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.50] — 2026-12-21
+
+### Changed
+
+- Codex support in skill text: each `SKILL.md` (confluence-content, jira-content, ops, setup) says `${CLAUDE_SKILL_DIR}` means its own folder and to use that folder's absolute path when the variable is empty, as in Codex. `templates/intake.md` § How to ask and jira-content Step 1b say that without `AskUserQuestion` (Codex) the same closed choices go as a plain-text numbered list and the agent waits for the reply. Claude Code behavior is unchanged.
+
 ## [0.4.49] — 2026-12-15
 
 ### Changed

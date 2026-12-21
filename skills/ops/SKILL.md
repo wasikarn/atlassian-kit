@@ -8,6 +8,8 @@ when_to_use: "Thai: 'ย้ายสถานะหลายตัว', 'export 
 
 Drive Jira, Confluence, org admin, and Rovo Dev from the terminal. Auth-first, JQL-driven, confirmation-gated.
 
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's absolute path in its place in every command here and in the files this skill links to.
+
 **Content creation/editing routes elsewhere** — `atlassian-kit:jira-content` (Jira Bug/Story/Task/Epic/Sub-task content) and `atlassian-kit:confluence-content` (Confluence Spec/PRD page content). They own the template standard and call into this skill's commands to execute. **Atlassian MCP is the fallback, not the default** — only for the closed list in [When acli can't](#when-acli-cant-fall-back-to-the-atlassian-mcp).
 
 > ⚠️ **This applies even mid-flow inside another skill.** A different skill's instruction to "publish this to the tracker/backlog" (a PRD-writer, a code-review follow-up, a to-do capture) does NOT mean hand-build a description and fire `acli jira workitem create --description-file`/`--description` directly — that's exactly the flattened-plain-text failure this file warns about (real incident: PROJ-809, PROJ-806). Stop and load `atlassian-kit:jira-content` for the template shape first, whatever content standard the calling skill uses.

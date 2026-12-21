@@ -7,6 +7,8 @@ description: Set up atlassian-kit on a new machine: check acli, create the crede
 
 Run the steps in order. Stop at the first FAIL and fix it before the next step.
 
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's absolute path in its place in every command here and in the files this skill links to.
+
 ## 1. Prerequisites
 
 - Install acli from the official Atlassian download (macOS: Homebrew is optional; use the official installer if it is missing).

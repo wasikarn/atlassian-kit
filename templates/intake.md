@@ -39,4 +39,4 @@ Every create and every update shows its preview and waits for the user's go-ahea
 
 ## How to ask
 
-A closed choice is an `AskUserQuestion`: the ticket type (Bug, Story, Task, Epic, Sub-task), the duplicate pick above, the preview go-ahead, and replace or append in the update flow. Ticket content (symptom, reason, scope, expected result) is free text; ask it in one message as the guided file says. When `AskUserQuestion` is not available (an unattended or headless run), print the same options as a numbered list, recommended one first, and stop until the user answers; never choose for them.
+A closed choice is an `AskUserQuestion`: the ticket type (Bug, Story, Task, Epic, Sub-task), the duplicate pick above, the preview go-ahead, and replace or append in the update flow. Ticket content (symptom, reason, scope, expected result) is free text; ask it in one message as the guided file says. When `AskUserQuestion` is not available (Codex, or an unattended or headless run), print the same options as a numbered list in plain text, recommended one first, and wait for the user's reply; never choose for them.
