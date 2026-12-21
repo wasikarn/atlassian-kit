@@ -7,7 +7,7 @@ description: Set up atlassian-kit on a new machine: check acli, create the crede
 
 Run the steps in order. Stop at the first FAIL and fix it before the next step.
 
-`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's absolute path in its place in every command here and in the files this skill links to.
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.
 
 ## 1. Prerequisites
 

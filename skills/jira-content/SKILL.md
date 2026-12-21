@@ -10,7 +10,7 @@ Create or edit the **content** of a Jira Bug/Story/Task/Epic/Sub-task, or a temp
 
 **Backend: acli-first with Atlassian MCP fallback** — `atlassian-kit:ops` is the mechanical tool this skill drives. This skill owns *what goes in the body*. Templates in `${CLAUDE_SKILL_DIR}/templates/` — see [`templates/README.md`](templates/README.md) for the index.
 
-`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's absolute path in its place in every command here and in the files this skill links to.
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.
 
 ## When to use this skill vs acli vs confluence-content
 

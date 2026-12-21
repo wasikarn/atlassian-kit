@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.51] — 2026-12-21
+
+### Fixed
+
+- Codex fallback in each `SKILL.md`: when `${CLAUDE_SKILL_DIR}` is empty, the agent now uses the folder's real path with symlinks resolved (`realpath`) and resolves relative links (`../../templates/`, `../ops/scripts/`) from it. A live Codex run on 0.4.50 resolved `../../templates/intake.md` against the `~/.codex/skills/<name>` symlink and got a missing file.
+
 ## [0.4.50] — 2026-12-21
 
 ### Changed

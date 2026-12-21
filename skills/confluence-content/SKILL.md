@@ -10,7 +10,7 @@ Create or edit the **content** of a Confluence Spec/PRD page — against the tea
 template. Jira and Confluence are different products with different content shapes; this skill
 owns Confluence only. Jira issue content is `atlassian-kit:jira-content`'s job.
 
-`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's absolute path in its place in every command here and in the files this skill links to.
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.
 
 **Backend: Atlassian MCP only** — acli's `confluence page` command is view-only, so
 `createConfluenceContent`/`updateConfluenceContent` are the only way to create or update a page. There is
