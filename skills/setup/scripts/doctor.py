@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Re-runnable health check for the atlassian-kit setup. Prints PASS/FAIL/SKIP per check; never prints a secret.
 
-Checks: token expiry from the dates typed at setup (WARN within 30 days, FAIL when past), acli on PATH, credentials file present with the four keys, POSIX mode 600, and a read smoke
+Checks: token expiry from the dates typed at setup (WARN within 30 days, FAIL when past), acli on PATH, credentials file present with the five keys, POSIX mode 600, and a read smoke
 against Jira and Confluence through acli-rest-get.py. Windows ACL is not checked here: SKIP with a reason.
 Exit 0 only when no check FAILs.
 """

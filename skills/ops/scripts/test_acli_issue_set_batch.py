@@ -9,7 +9,7 @@ if a[0] == "plan":
     k = a[a.index("--key") + 1]
     if k == "BAD-1": sys.exit(1)
     print("request: /tmp/" + k); print("confirm: abcdef012345")
-elif a[1].endswith("APPR-2"): sys.exit(1)
+elif a[1].endswith("PROJ-2"): sys.exit(1)
 """
 tmp = tempfile.mkdtemp()
 w = os.path.join(tmp, "w.py")
@@ -21,14 +21,14 @@ def batch(*a):
     return p.returncode, p.stdout + p.stderr
 
 
-rc, out = batch("APPR-1", "--", "--priority", "High")
+rc, out = batch("PROJ-1", "--", "--priority", "High")
 assert rc == 0 and "rerun with --yes" in out and "applied" not in out.replace("applied?", ""), out
-rc, out = batch("--yes", "APPR-1", "BAD-1", "--", "--priority", "High")
+rc, out = batch("--yes", "PROJ-1", "BAD-1", "--", "--priority", "High")
 assert rc == 1 and "plan failed for BAD-1; nothing applied" in out, out
-rc, out = batch("--yes", "APPR-1", "APPR-2", "APPR-3", "--", "--priority", "High")
-assert rc == 1 and "apply failed for APPR-2; applied 1, not attempted: APPR-3" in out, out
-rc, out = batch("--yes", "APPR-1", "--", "--priority", "High")
+rc, out = batch("--yes", "PROJ-1", "PROJ-2", "PROJ-3", "--", "--priority", "High")
+assert rc == 1 and "apply failed for PROJ-2; applied 1, not attempted: PROJ-3" in out, out
+rc, out = batch("--yes", "PROJ-1", "--", "--priority", "High")
 assert rc == 0 and "applied 1 key(s)" in out, out
-rc, out = batch("APPR-1", "--", "--key", "X")
+rc, out = batch("PROJ-1", "--", "--key", "X")
 assert rc == 1, out
 print("PASS")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the atlassian-kit credentials file. Run it yourself in a terminal; tokens are typed through a hidden prompt.
 
-Writes ~/.claude/atlassian.env with four keys: ACLI_SITE, ACLI_EMAIL, ACLI_JIRA_TOKEN, ACLI_CONFLUENCE_TOKEN.
+Writes ~/.claude/atlassian.env with five keys: ACLI_SITE, ACLI_EMAIL, ACLI_JIRA_TOKEN, ACLI_CONFLUENCE_TOKEN, ACLI_LOGIN_TOKEN.
 Tokens never go in argv, never get printed, and the file is created 0600 (POSIX) or limited to the current user (Windows, icacls).
 """
 import getpass

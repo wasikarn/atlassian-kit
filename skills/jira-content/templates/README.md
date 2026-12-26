@@ -27,13 +27,13 @@ Each of the five types has a guided file and a payload. They serve two situation
 
 Every field that `SKILL.md`'s Input Contract marks required must appear as its own section on both paths, never folded into another section's placeholder where it is easy to drop. Add or remove a required section on one path and mirror it on the other. Recommended and optional sections may differ in depth.
 
-Story uses Thai section headings with emoji (the team's required shape). Bug follows the team's real tickets (APPR-8455): English headings for the first five sections, Thai for the kit's additions. Task, Epic and Sub-task use the English headings their payloads already carry, with Thai body text.
+Story uses Thai section headings with emoji (the team's required shape). Bug follows the team's real tickets (PROJ-8455): English headings for the first five sections, Thai for the kit's additions. Task, Epic and Sub-task use the English headings their payloads already carry, with Thai body text.
 
 ## Sections by type
 
 ### Bug (`bug.payload.json`)
 
-Derived from PROJ-418, 447, 455, 457, 460, 461 and the real ticket APPR-8455.
+Derived from PROJ-418, 447, 455, 457, 460, 461 and the real ticket PROJ-8455.
 
 | Section | When | Content |
 |---|---|---|

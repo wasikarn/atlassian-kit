@@ -1105,7 +1105,7 @@ def test_apply_refuses_unknown_flags_on_the_apply_line():
 
 
 def test_stray_positionals_are_fatal_for_the_flagged_operations():
-    code, out, err, op = run_issue_set(["--priority", "High", "APPR-1"], jira_routes())
+    code, out, err, op = run_issue_set(["--priority", "High", "PROJ-1"], jira_routes())
     assert code == 1 and "positional" in err
     assert op.calls == []
 
@@ -1237,7 +1237,7 @@ def _page_delete_routes(state):
         if m == "GET" and u.endswith("/pages/555/children"):
             return json.dumps({"results": state.get("children", [])})
         if m == "GET" and u.endswith("/spaces/123"):
-            return json.dumps({"id": "123", "key": "ARAC", "homepageId": state.get("homepage", "999")})
+            return json.dumps({"id": "123", "key": "TEST", "homepageId": state.get("homepage", "999")})
         raise AssertionError(f"unexpected {m} {u}")
     return [(CONF, route), tenant_route()]
 
@@ -1467,16 +1467,16 @@ def test_attachment_upload_apply_exits_3_when_the_readback_does_not_find_the_fil
 def _stored_args_for_every_operation():
     # one minimal, valid call per writable operation; page-fetch is planOnly and never applies
     seeds = {
-        "page-create": ({"space": "APPR", "title": "seed", "body-adf": "seed.adf"}, ()),
-        "issue-set": ({"key": "APPR-1", "priority": "High"}, ()),
-        "issue-delete": ({"key": "APPR-1"}, ()),
-        "filter-create": ({"name": "seed", "jql": "project = APPR"}, ()),
+        "page-create": ({"space": "PROJ", "title": "seed", "body-adf": "seed.adf"}, ()),
+        "issue-set": ({"key": "PROJ-1", "priority": "High"}, ()),
+        "issue-delete": ({"key": "PROJ-1"}, ()),
+        "filter-create": ({"name": "seed", "jql": "project = PROJ"}, ()),
         "board-delete": ({"board": "1"}, ()),
         "confluence-call": ({"op": "createFolder", "body": "{\"spaceId\": \"1\"}"}, ()),
         "confluence-v1-call": ({"op": "createSpace", "body": "{\"key\": \"X\", \"name\": \"n\"}"}, ()),
         "jira-call": ({"op": "createComponent", "body": "{\"name\": \"seed\"}"}, ()),
         "board-property-set": ({"board": "1", "key": "k", "value": "1"}, ()),
-        "version-create": ({"project": "APPR", "name": "seed"}, ()),
+        "version-create": ({"project": "PROJ", "name": "seed"}, ()),
         "version-edit": ({"id": "18329", "released": "true", "archived": "false",
                           "release-date": "2030-01-01"}, ()),
         "version-delete": ({"id": "18329"}, ()),
@@ -1589,7 +1589,7 @@ def _filter_routes(state):
         u, m = urllib.parse.urlsplit(req.full_url).path, req.get_method()
         if m == "GET" and u.endswith("/rest/api/3/filter/search"):
             return json.dumps({"values": state.get("existing", [])})
-        if m == "GET" and u.endswith("/rest/api/3/project/APPR"):
+        if m == "GET" and u.endswith("/rest/api/3/project/PROJ"):
             return json.dumps({"id": "17951"})
         if m == "POST" and u.endswith("/rest/api/3/filter"):
             state["created"] = json.loads(req.data.decode())
@@ -1611,15 +1611,15 @@ def test_filter_create_refuses_bad_arguments_before_any_request():
 
 def test_filter_create_refuses_a_name_that_already_exists():
     state = {"existing": [{"name": "CML board"}]}
-    code, _, err, _ = run(["plan", "filter-create", "--name", "CML board", "--jql", "project = APPR"],
+    code, _, err, _ = run(["plan", "filter-create", "--name", "CML board", "--jql", "project = PROJ"],
                           _filter_routes(state) + [tenant_route()])
     assert code == 1 and "already exists" in err and "created" not in state
 
 
 def test_filter_create_posts_the_project_share_and_verifies_by_read_back():
     state = {}
-    argv = ["plan", "filter-create", "--name", "CML board", "--jql", "project = APPR", "--description", "d",
-            "--share-project", "APPR"]
+    argv = ["plan", "filter-create", "--name", "CML board", "--jql", "project = PROJ", "--description", "d",
+            "--share-project", "PROJ"]
     code, out, err, op = run(argv, _filter_routes(state) + [tenant_route()])
     assert code == 0, err
     assert "created" not in state
@@ -1627,13 +1627,13 @@ def test_filter_create_posts_the_project_share_and_verifies_by_read_back():
                            _filter_routes(state) + [tenant_route()])
     assert code == 0, err2
     assert "filter id: 321" in out2
-    assert state["created"] == {"name": "CML board", "jql": "project = APPR", "description": "d",
+    assert state["created"] == {"name": "CML board", "jql": "project = PROJ", "description": "d",
                                 "sharePermissions": [{"type": "project", "project": {"id": "17951"}}]}
 
 
 def test_filter_create_fails_when_the_share_did_not_stick():
     state = {"shares": []}
-    code, out, err, _ = run(["plan", "filter-create", "--name", "n", "--jql", "project = APPR", "--share-project", "APPR"],
+    code, out, err, _ = run(["plan", "filter-create", "--name", "n", "--jql", "project = PROJ", "--share-project", "PROJ"],
                             _filter_routes(state) + [tenant_route()])
     assert code == 0, err
     code, _, err2, _ = run(["apply", str(request_path(out)), "--confirm", confirm_of(out)],
@@ -1643,7 +1643,7 @@ def test_filter_create_fails_when_the_share_did_not_stick():
 
 def test_issue_delete_refuses_a_delete_subtasks_value_other_than_true():
     for value in ("false", "yes", "1"):
-        code, _, err, op = run(["plan", "issue-delete", "--key", "APPR-1", "--delete-subtasks", value], [tenant_route()])
+        code, _, err, op = run(["plan", "issue-delete", "--key", "PROJ-1", "--delete-subtasks", value], [tenant_route()])
         assert code == 1 and op.calls == [], (value, err)
 
 
@@ -1658,7 +1658,7 @@ def _board_routes(state):
                 return urllib.error.HTTPError(req.full_url, 500, "boom", http.client.HTTPMessage(), io.BytesIO(b"{}"))
             if state.get("deleted"):
                 return urllib.error.HTTPError(req.full_url, 404, "nf", http.client.HTTPMessage(), io.BytesIO(b"{}"))
-            return json.dumps({"id": 55, "name": "Old board", "type": "kanban", "location": {"projectKey": "APPR"}})
+            return json.dumps({"id": 55, "name": "Old board", "type": "kanban", "location": {"projectKey": "PROJ"}})
         if m == "DELETE" and u.endswith("/rest/agile/1.0/board/55"):
             state["deleted"] = True
             return ""
@@ -1739,7 +1739,7 @@ def _component_routes(state):
 
 def test_jira_call_create_applies_once_and_verifies_through_the_self_link():
     state = {}
-    code, out, err, op = run(["plan", "jira-call", "--op", "createComponent", "--body", '{"name": "api", "project": "APPR"}'],
+    code, out, err, op = run(["plan", "jira-call", "--op", "createComponent", "--body", '{"name": "api", "project": "PROJ"}'],
                              _component_routes(state) + [tenant_route()])
     assert code == 0, err
     assert "c" not in state, "plan must not write"
@@ -1751,7 +1751,7 @@ def test_jira_call_create_applies_once_and_verifies_through_the_self_link():
 
 def test_jira_call_says_so_when_the_read_back_only_proved_existence():
     state = {}
-    body = '{"name": "api", "project": "APPR", "assignee": {"accountId": "x"}}'
+    body = '{"name": "api", "project": "PROJ", "assignee": {"accountId": "x"}}'
     code, out, err, _ = run(["plan", "jira-call", "--op", "createComponent", "--body", body], _component_routes(state) + [tenant_route()])
     assert code == 0, err
     code, out2, err2, _ = run(["apply", str(request_path(out)), "--confirm", confirm_of(out)], _component_routes(state) + [tenant_route()])

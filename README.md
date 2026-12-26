@@ -45,7 +45,7 @@ the agents and skills, not an enforced gate.
 
 ## Tickets from the Jira form
 
-A Bug submitted through the APPR "แจ้งบั๊ก" form reaches Jira as plain text, because a form cannot
+A Bug submitted through the PROJ "แจ้งบั๊ก" form reaches Jira as plain text, because a form cannot
 prefill a template and no Jira Automation rule is used (the site is near its monthly run limit).
 At triage, someone with this plugin runs `python3 skills/ops/scripts/acli-reformat.py KEY` to
 preview and `--apply` to write the headings and lists. A line `Env: x` in the description also

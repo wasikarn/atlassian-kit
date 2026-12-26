@@ -103,25 +103,25 @@ def _payload(*args):
 
 
 def test_attrs_flag_puts_extra_fields_under_additional_attributes():
-    code, out = _payload("-s", "t", "-p", "APPR", "-t", "Task",
+    code, out = _payload("-s", "t", "-p", "PROJ", "-t", "Task",
                          "-a", '{"duedate": "2026-12-31", "priority": {"name": "Low"}}')
     assert code == 0
     assert out["additionalAttributes"] == {"duedate": "2026-12-31", "priority": {"name": "Low"}}
 
 
 def test_assignee_flag_sets_the_assignee_key():
-    code, out = _payload("-s", "t", "-p", "APPR", "-t", "Task", "--assignee", "a@b.co")
+    code, out = _payload("-s", "t", "-p", "PROJ", "-t", "Task", "--assignee", "a@b.co")
     assert code == 0 and out["assignee"] == "a@b.co"
 
 
 def test_payload_without_the_new_flags_has_neither_key():
-    code, out = _payload("-s", "t", "-p", "APPR", "-t", "Task")
+    code, out = _payload("-s", "t", "-p", "PROJ", "-t", "Task")
     assert code == 0 and "additionalAttributes" not in out and "assignee" not in out
 
 
 def test_attrs_that_is_not_a_json_object_fails_loud():
     for bad in ("not json", "[1]"):
-        code, err = _payload("-s", "t", "-p", "APPR", "-t", "Task", "-a", bad)
+        code, err = _payload("-s", "t", "-p", "PROJ", "-t", "Task", "-a", bad)
         assert code != 0 and "FATAL" in err and "--attrs" in err
 
 

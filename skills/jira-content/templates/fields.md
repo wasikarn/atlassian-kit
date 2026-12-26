@@ -1,6 +1,6 @@
 # Fields beyond summary and description
 
-The one place that says which Jira fields a ticket can carry besides its title and body, how to ask for them, and how to send them. Each guided file's Step 1 points here. Checked live on project APPR on 2026-11-24: the create screen (`createmeta`) for Epic, Story, Task, Sub-task and Bug, and a read-back of a ticket created with these values. Other projects can differ, so run `acli-rest-get.py createmeta <KEY> <ISSUETYPE-ID>` before relying on a field.
+The one place that says which Jira fields a ticket can carry besides its title and body, how to ask for them, and how to send them. Each guided file's Step 1 points here. Checked live on project PROJ on 2026-11-24: the create screen (`createmeta`) for Epic, Story, Task, Sub-task and Bug, and a read-back of a ticket created with these values. Other projects can differ, so run `acli-rest-get.py createmeta <KEY> <ISSUETYPE-ID>` before relying on a field.
 
 ## How to ask
 
@@ -30,7 +30,7 @@ Ask for these fields in the same message as the gather questions, as one optiona
 `customfield_10015` is this site's Start date; resolve the id from `createmeta` on another site. Send the `additionalAttributes` group with `md2adf.sh ... -a '<JSON object>'`:
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/md2adf.sh" body.md -s "Summary" -p APPR -t Task -l test \
+bash "${CLAUDE_SKILL_DIR}/scripts/md2adf.sh" body.md -s "Summary" -p PROJ -t Task -l test \
   -a '{"priority": {"name": "Low"}, "duedate": "2026-12-31", "components": [{"name": "4.Payment"}]}' > /tmp/wi.json
 ```
 
@@ -51,7 +51,7 @@ The api reader accepts only `/rest/api/3/` paths, so the agile board endpoints a
 
 ## Bug only
 
-Two more fields sit on the Bug screen. Both go through `additionalAttributes` and read back as sent (verified on a live APPR Bug, 2026-11-24).
+Two more fields sit on the Bug screen. Both go through `additionalAttributes` and read back as sent (verified on a live PROJ Bug, 2026-11-24).
 
 | Field | Where it goes | Value |
 |---|---|---|
@@ -68,7 +68,7 @@ Jira records a dependency as an issue link (blocks, is blocked by, relates to, d
 acli jira workitem link create --out KEY-1 --in KEY-2 --type Blocks --yes
 ```
 
-`--out` is the ticket that blocks and `--in` is the ticket that is blocked: the example makes KEY-1 block KEY-2. Verified live on APPR (2026-11-24): KEY-1 then lists KEY-2 under `blocks`, and KEY-2 lists KEY-1 as `is blocked by`. Other types (`Relates`, `Duplicate`, `Cloners`) were not tested; read the type names from the site's link types before using one. This is a write: show the pair, the direction and the type, and run it only after the user confirms.
+`--out` is the ticket that blocks and `--in` is the ticket that is blocked: the example makes KEY-1 block KEY-2. Verified live on PROJ (2026-11-24): KEY-1 then lists KEY-2 under `blocks`, and KEY-2 lists KEY-1 as `is blocked by`. Other types (`Relates`, `Duplicate`, `Cloners`) were not tested; read the type names from the site's link types before using one. This is a write: show the pair, the direction and the type, and run it only after the user confirms.
 
 ## Not supported yet
 

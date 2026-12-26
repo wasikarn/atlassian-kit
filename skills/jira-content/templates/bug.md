@@ -91,7 +91,7 @@ Write in Thai with this structure. Fill each section from the Step 1 answers onl
 * ผลลัพธ์: ทำงานเหมือนเดิม ไม่ได้รับผลกระทบจากการแก้รอบนี้
 ```
 
-The section order and the English headings Environment, Test Data, Steps to Reproduce, Expected Result and Actual Result follow the team's real Bug tickets (APPR-8455); the sections after them are this kit's additions. Write the same Environment and Version values into the Jira fields too (Environment, Affects versions; [`fields.md`](fields.md)). When there are several wrong results, number them and keep each Actual item paired with the Expected item of the same number.
+The section order and the English headings Environment, Test Data, Steps to Reproduce, Expected Result and Actual Result follow the team's real Bug tickets (PROJ-8455); the sections after them are this kit's additions. Write the same Environment and Version values into the Jira fields too (Environment, Affects versions; [`fields.md`](fields.md)). When there are several wrong results, number them and keep each Actual item paired with the Expected item of the same number.
 
 Weak and strong versions of an Actual Result item:
 

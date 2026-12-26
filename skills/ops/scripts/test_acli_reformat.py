@@ -132,7 +132,7 @@ def run_main(view_fields, argv_extra, env_rc=0):
         return Done(env_rc if any("set-batch" in str(c) for c in cmd) else 0)
     real, m.subprocess.run = m.subprocess.run, fake
     try:
-        rc = m.main(["APPR-1", "--file", p.name] + argv_extra)
+        rc = m.main(["PROJ-1", "--file", p.name] + argv_extra)
     finally:
         m.subprocess.run = real
         os.unlink(p.name)

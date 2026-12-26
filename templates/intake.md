@@ -7,13 +7,13 @@ The one place that says what to look up and what to ask before a Jira ticket is 
 Skip it only when the user names an existing ticket key; go to Update flow below. Otherwise, after the gather answers are in and before Step 2:
 
 1. Take 2 or 3 distinctive words from the summary. Drop type words ("เพิ่ม", "แก้", "Bug").
-2. Search the project, read-only, newest first, with the table wrapper (verified on APPR: it returns the same tickets as the raw REST search, as key, type, status, assignee and summary):
+2. Search the project, read-only, newest first, with the table wrapper (verified on PROJ: it returns the same tickets as the raw REST search, as key, type, status, assignee and summary):
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/../ops/scripts/acli-ls.sh" --jql 'project = KEY AND summary ~ "word" ORDER BY created DESC'
 ```
 
-   Join several words with `AND summary ~ "word2"`. Use `summary ~`, not `text ~`: on APPR the second returns tickets that do not match the words. The wrapper prints up to 30 rows; read the first 5.
+   Join several words with `AND summary ~ "word2"`. Use `summary ~`, not `text ~`: on PROJ the second returns tickets that do not match the words. The wrapper prints every match; read the first 5.
 3. Show the first 5 hits as key, status and summary in the preview, Done tickets included, so the user can tell an old ticket from a real duplicate.
 4. No hit: go to Step 2 without asking. A hit: stop and ask the user to pick one with `AskUserQuestion` (the four choices below as its options). Never pick for them.
 
@@ -21,7 +21,7 @@ bash "${CLAUDE_SKILL_DIR}/../ops/scripts/acli-ls.sh" --jql 'project = KEY AND su
 |---|---|
 | Update the existing ticket | Update flow below |
 | Comment on the existing ticket | [`comments.md`](../skills/jira-content/templates/comments.md) |
-| Create a new ticket and link it | Create, then `acli jira workitem link create --out NEW --in OLD --type Relates --yes` after the user confirms the pair. `Relates` is a link type on APPR; `link create` itself was verified with `Blocks` ([`fields.md`](../skills/jira-content/templates/fields.md) § Dependencies) |
+| Create a new ticket and link it | Create, then `acli jira workitem link create --out NEW --in OLD --type Relates --yes` after the user confirms the pair. `Relates` is a link type on PROJ; `link create` itself was verified with `Blocks` ([`fields.md`](../skills/jira-content/templates/fields.md) § Dependencies) |
 | Create a new ticket, no link | Step 2 |
 
 ## Update flow

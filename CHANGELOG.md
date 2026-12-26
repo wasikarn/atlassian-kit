@@ -8,6 +8,14 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.53] — 2026-12-26
+
+### Fixed
+
+- Docs, templates and test fixtures use the placeholder keys `PROJ` and `TEST` and name no real site.
+- `templates/intake.md`: the duplicate search prints every match, not up to 30 rows (`acli-ls.sh` pages through all of them).
+- `setup/scripts/doctor.py` and `setup_credentials.py`: the docstrings name five keys, with `ACLI_LOGIN_TOKEN`.
+
 ## [0.4.52] — 2026-12-26
 
 ### Added
@@ -214,20 +222,20 @@ This file starts at `0.1.18` — releases before that predate the changelog. See
 
 ### Changed
 
-- `acli-reformat.py --apply` also sets the Jira Environment field from an `Env: x` line under Environment, because a Jira form has no Environment field and the ticket would otherwise carry the value only in the description. The preview shows the value first. Verified on a ticket submitted through the APPR Bug form (field set, read back).
+- `acli-reformat.py --apply` also sets the Jira Environment field from an `Env: x` line under Environment, because a Jira form has no Environment field and the ticket would otherwise carry the value only in the description. The preview shows the value first. Verified on a ticket submitted through the PROJ Bug form (field set, read back).
 
 ## [0.4.23] — 2026-11-24
 
 ### Added
 
-- `skills/ops/scripts/acli-reformat.py`: turns a plain-text Bug description (as a Jira form produces) into the template's shape, with real headings, numbered lists and Environment bullets. Preview by default, `--apply` writes, and a description that already has headings is left alone. Tested on synthetic input (`test_acli_reformat.py`) and on a ticket submitted through the APPR Bug form.
+- `skills/ops/scripts/acli-reformat.py`: turns a plain-text Bug description (as a Jira form produces) into the template's shape, with real headings, numbered lists and Environment bullets. Preview by default, `--apply` writes, and a description that already has headings is left alone. Tested on synthetic input (`test_acli_reformat.py`) and on a ticket submitted through the PROJ Bug form.
 - `jira-content/editing.md` section for it; one guard corpus row.
 
 ## [0.4.22] — 2026-11-24
 
 ### Changed
 
-- Bug template follows a real team ticket (APPR-8455): Environment block (Device, Version, Env, frequency), Test Data, Steps to Reproduce, then numbered Expected Result and Actual Result that pair by number. Impact, Evidence, Workaround, Regression and Acceptance Criteria follow. English headings for the first five, no emoji or separators. Same order in `bug.payload.json`.
+- Bug template follows a real team ticket (PROJ-8455): Environment block (Device, Version, Env, frequency), Test Data, Steps to Reproduce, then numbered Expected Result and Actual Result that pair by number. Impact, Evidence, Workaround, Regression and Acceptance Criteria follow. English headings for the first five, no emoji or separators. Same order in `bug.payload.json`.
 - Bug titles may carry the team's tags (`[RePI][Desktop][F7_E2E]`); `title-conventions.md` now defers to a team that already writes them.
 
 ## [0.4.21] — 2026-11-24
@@ -237,7 +245,7 @@ This file starts at `0.1.18` — releases before that predate the changelog. See
 ## [0.4.20] — 2026-11-24
 
 - jira-content/SKILL.md split: the MCP fallback (5b) moved to `mcp-fallback.md` and the description and comment edit flows to `editing.md`, each linked from SKILL.md (20.9 KB to 14.7 KB), so the main file loads small and `edit` works on it again. `intake.md` points at `editing.md`.
-- intake.md: the duplicate search uses `acli-ls.sh --jql` (verified on APPR, same hits as the raw REST call, no URL encoding).
+- intake.md: the duplicate search uses `acli-ls.sh --jql` (verified on PROJ, same hits as the raw REST call, no URL encoding).
 - fields.md: a field is listed as unsupported only after a real write failed or Jira owns it; a missing screen entry is not proof.
 
 ## [0.4.19] — 2026-11-24
@@ -268,7 +276,7 @@ This file starts at `0.1.18` — releases before that predate the changelog. See
 
 ## [0.4.13] — 2026-11-24
 
-- fields.md § Dependencies: `link create --out A --in B --type Blocks` verified live on APPR (A blocks B, both sides read back); the untested-direction caveat is gone.
+- fields.md § Dependencies: `link create --out A --in B --type Blocks` verified live on PROJ (A blocks B, both sides read back); the untested-direction caveat is gone.
 
 ## [0.4.12] — 2026-11-24
 
@@ -291,25 +299,25 @@ This file starts at `0.1.18` — releases before that predate the changelog. See
 - Bug template offers Environment values (production / uat / sit / staging / dev / local) as suggestions; any typed value is kept and skipping leaves it unset.
 
 ## [0.4.7] — 2026-11-24
-**Bug Environment and Affects versions at create.** Both go through `additionalAttributes` (`environment` as an ADF document, `versions` as a name list) and read back as sent on a live APPR Bug. `fields.md` documents them; the ops and jira-content docs no longer send these two through `issue-set` after create.
+**Bug Environment and Affects versions at create.** Both go through `additionalAttributes` (`environment` as an ADF document, `versions` as a name list) and read back as sent on a live PROJ Bug. `fields.md` documents them; the ops and jira-content docs no longer send these two through `issue-set` after create.
 
 ## [0.4.6] — 2026-11-24
-**Original estimate and Time tracking at create.** `timetracking.originalEstimate` and `remainingEstimate` go through `additionalAttributes`; verified by read-back on a live APPR Task (2h 30m and 2h read back as 9000 and 7200 seconds). `fields.md` now supports every field on the APPR layout except Status and Development.
+**Original estimate and Time tracking at create.** `timetracking.originalEstimate` and `remainingEstimate` go through `additionalAttributes`; verified by read-back on a live PROJ Task (2h 30m and 2h read back as 9000 and 7200 seconds). `fields.md` now supports every field on the PROJ layout except Status and Development.
 
 ## [0.4.5] — 2026-11-24
-**Story Points at create.** `customfield_10028` accepts a number through `additionalAttributes`; verified by read-back on a live APPR Story. This corrects 0.4.3, which said Story Points could not be set because it is on no create screen. Original estimate and Time tracking are still untested.
+**Story Points at create.** `customfield_10028` accepts a number through `additionalAttributes`; verified by read-back on a live PROJ Story. This corrects 0.4.3, which said Story Points could not be set because it is on no create screen. Original estimate and Time tracking are still untested.
 
 ## [0.4.4] — 2026-11-24
-**Team and Sprint at create.** `fields.md` moves both from "not supported" to supported (`customfield_10001` team id string, `customfield_10020` sprint id number), with how to find the id from existing project tickets through the read-only search. Verified by read-back on a live APPR ticket.
+**Team and Sprint at create.** `fields.md` moves both from "not supported" to supported (`customfield_10001` team id string, `customfield_10020` sprint id number), with how to find the id from existing project tickets through the read-only search. Verified by read-back on a live PROJ ticket.
 
 ## [0.4.3] — 2026-11-24
-**Optional Jira fields at create.** New `jira-content/templates/fields.md` lists the fields a ticket can carry beyond summary and description (priority, assignee, due date, start date, components, fix versions), the value format, and what is not supported yet (Story Points, estimates and time tracking are on no APPR screen; Team and Sprint need an id lookup). `md2adf.py` gains `-a/--attrs` (JSON object into `additionalAttributes`) and `--assignee`. Verified by read-back on a live APPR ticket. The ops and jira-content docs no longer say priority cannot be set at create.
+**Optional Jira fields at create.** New `jira-content/templates/fields.md` lists the fields a ticket can carry beyond summary and description (priority, assignee, due date, start date, components, fix versions), the value format, and what is not supported yet (Story Points, estimates and time tracking are on no PROJ screen; Team and Sprint need an id lookup). `md2adf.py` gains `-a/--attrs` (JSON object into `additionalAttributes`) and `--assignee`. Verified by read-back on a live PROJ ticket. The ops and jira-content docs no longer say priority cannot be set at create.
 
 ## [0.4.2] — 2026-11-24
 **Guided templates for every issue type.** `task.md`, `epic.md` and `subtask.md` join `bug.md` and `story.md`; all templates, `comments.md`, `title-conventions.md` and the README are rewritten with one shared set of writing rules.
 
 ## [0.4.1] — 2026-11-24
-**Read-back wording names the product.** The "only confirmed the item exists" and "compared the simple fields only" lines said "check them in Jira" for every spec operation; they now say Jira or Confluence. Found by the first live `confluence-call` write (a content property on a throwaway ARAC page, created and deleted through plan/apply).
+**Read-back wording names the product.** The "only confirmed the item exists" and "compared the simple fields only" lines said "check them in Jira" for every spec operation; they now say Jira or Confluence. Found by the first live `confluence-call` write (a content property on a throwaway TEST page, created and deleted through plan/apply).
 
 ## [0.4.0] — 2026-11-24
 **Whole Confluence API through plan/apply.** The engine is now `rest_ops_spec.py` (renamed from `rest_ops_jira_spec.py`; Jira behaviour unchanged) and registers three operations: `jira-call`, `confluence-call` (v2, 252 operations: 148 read, 41 write, 63 destructive) and `confluence-v1-call` (v1, 127 operations: 64 read, 26 write, 37 destructive; the only home of restrictions, watches, labels, groups, space permissions, templates). `gen_spec_index.py jira|confluence-v2|confluence-v1` replaces `gen_jira_index.py`. v1 has its own base (`/wiki/rest/api`) and its own classic-scope token key `ACLI_REST_WRITE_CONFLUENCE_V1_TOKEN`, used for reads and sends, so `resolve_target` gained `read_api` and `read_token_key`. A create that returns only an `id` is read back through the collection's item GET. `acli-rest-get.py confluence-ops` searches both indexes offline; `api confluence /wiki/rest/api/...` reads v1 with the v1 token. Fix found by the new tests: env-file keys with digits (`..._V1_TOKEN`) were silently ignored. Test coverage of the engine and the generator is 100% line and branch, gated by a documented command in `CLAUDE.md`.
@@ -351,13 +359,13 @@ granular tokens (401 "scope does not match"), so the write call alone uses
 read-back keep the granular token, and plan stops before any request when the key is missing. The granular
 token also needs `read:attachment:confluence` and `write:attachment:confluence` for the plan check. `http_request`
 takes an optional content type and extra headers (defaults unchanged). 10 new write tests (96 total).
-Verified live on mimotech 2026-11-20: probe page created in ARAC, PNG attached, read back, page trashed.
+Verified live 2026-11-20: probe page created in a test space, PNG attached, read back, page trashed.
 
 ## [0.1.74] — 2026-11-20
 **`page-delete` operation.** `acli-rest-write.py plan page-delete --page <id>` moves one Confluence page
 to the trash (v2 `DELETE /pages/{id}`, never `purge`), verified by a 404 or `trashed` read-back. The plan
 refuses a page that is not current, a space homepage and a page with children; `apply` re-checks all
-three against live state. First live use: delete the ARAC write-access test page. 9 new write tests
+three against live state. First live use: delete the TEST write-access test page. 9 new write tests
 (86 total), including the re-validation invariant seed. No guard change: the guard matches the script
 name, so subagents stay denied and the main thread prompts, as for every other operation.
 
