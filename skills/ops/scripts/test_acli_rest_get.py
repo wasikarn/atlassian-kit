@@ -320,7 +320,7 @@ def test_bad_issue_key_is_rejected_before_any_request():
 
 
 def test_bad_project_key_is_rejected_before_any_request():
-    code, _, err, op = run_main(["createmeta", "appr-1"], standard_routes())
+    code, _, err, op = run_main(["createmeta", "proj-1"], standard_routes())
     assert code == 1 and "not a project key" in err
     assert all("/rest/" not in r.full_url for r in op.calls)
 
