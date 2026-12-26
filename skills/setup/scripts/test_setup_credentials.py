@@ -12,7 +12,7 @@ import setup_credentials as sc  # noqa: E402
 
 
 def test_site_accepts_host_or_url_and_rejects_other_hosts():
-    assert sc.normalize_site("https://Mimo-Tech.atlassian.net/") == "mimo-tech.atlassian.net"
+    assert sc.normalize_site("https://Your-Site.atlassian.net/") == "your-site.atlassian.net"
     assert sc.normalize_site("  your-site.atlassian.net ") == "your-site.atlassian.net"
     for bad in ("example.com", "https://a.atlassian.net.evil.io", "", "a b.atlassian.net"):
         try:
