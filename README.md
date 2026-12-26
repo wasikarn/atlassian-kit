@@ -12,15 +12,15 @@ skills inside a general engineering harness and moved out here to stand on its o
 
 - **`acli`** — the mechanical backend for all Jira/Confluence work: search, view, edit,
   transition, comment, link, clone, bulk ops, Confluence space ops (full CRUD) and page
-  reads (page *writes* are MCP-only — see `confluence-content`), org admin, ADF↔markdown
+  reads (page *writes* go through `acli-rest-write.py` — see `confluence-content`), org admin, ADF↔markdown
   conversion. Owns no content standard — a tool, same role as the Atlassian MCP.
 - **`jira-content`** — creates or edits the *content* of a Jira Bug/Story/Task/Epic/
   Sub-task or a templated comment, against the team's canonical templates (Thai
   PO/QA-readable, GWT Acceptance Criteria), with a preview-and-confirm gate before any
   write. Calls into `acli`'s scripts to execute.
 - **`confluence-content`** — the Confluence counterpart: creates or edits a Spec/PRD
-  page's content against its own template. MCP-only (acli's `confluence page` command
-  is view-only).
+  page's content against its own template, through `acli-rest-write.py` or the Atlassian MCP (acli's own
+  `confluence page` command is view-only).
 
 `jira-content` and `confluence-content` share one Acceptance Criteria rule
 (`templates/acceptance-criteria.md`, at the plugin root) so the format can't drift
@@ -62,7 +62,7 @@ This plugin is **not self-contained**. It needs, installed separately:
    MCP tools) — used as a fallback for the handful of things `acli` genuinely can't do
    yet (see `skills/ops/SKILL.md` § "When acli can't"), by `jira-content` when `acli`
    is unavailable or can't set a required field, and as the **only** backend for
-   `confluence-content` (a REST helper covers the write gaps). Status (2026-11-19): the MCP is unavailable here (blocked token); `skills/ops/scripts/acli-rest-write.py` covers the write gaps (page create/update, priority/parent/fixVersions, version create) in plan-apply form — its first live write currently waits on site permissions, granted by the site admin.
+   `confluence-content` (a REST helper covers the write gaps). Status (2026-11-19): the MCP is unavailable here (blocked token); `skills/ops/scripts/acli-rest-write.py` covers the write gaps (page create/update, priority/parent/fixVersions, version create) in plan-apply form.
 
 No skill ships its own `.mcp.json` — bundling one for a fallback path would mean
 duplicating credentials and rewriting every MCP tool literal for no functional gain.

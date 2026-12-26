@@ -1,6 +1,6 @@
 ---
 name: confluence-content
-description: "Create or edit the content of a Confluence Spec/PRD page against the team's canonical template (business reason, scope, per-requirement GWT Acceptance Criteria) — via the Atlassian MCP (acli's `confluence page` command is view-only, it can't create or update). Use this BEFORE calling createConfluenceContent/updateConfluenceContent (v1: createConfluencePage/updateConfluencePage) directly — never hand-build the page body."
+description: "Create or edit the content of a Confluence Spec/PRD page against the team's canonical template (business reason, scope, per-requirement GWT Acceptance Criteria) — via `acli-rest-write.py` or the Atlassian MCP (acli's `confluence page` command is view-only). Use this BEFORE calling createConfluenceContent/updateConfluenceContent (v1: createConfluencePage/updateConfluencePage) directly — never hand-build the page body."
 when_to_use: "Trigger on ANY intent to create/write/draft a Confluence page, spec, PRD, or design doc, or to edit/update/fix/revise an existing Confluence page's content — in Thai or English, not just literal phrases like 'สร้าง spec' (also matches 'write a spec for X', 'draft a PRD for Y', 'update the Confluence page for Z', 'add a section to the design doc'). Don't use for Jira issues (Bug/Story/Task/Epic/Sub-task/comments — see atlassian-kit:jira-content), Confluence blogs/spaces/admin ops, or viewing a page without editing it (see atlassian-kit:ops)."
 ---
 
@@ -10,11 +10,14 @@ Create or edit the **content** of a Confluence Spec/PRD page — against the tea
 template. Jira and Confluence are different products with different content shapes; this skill
 owns Confluence only. Jira issue content is `atlassian-kit:jira-content`'s job.
 
+Which skill fits and what to pair it with: `references/playbook.md`. The calls, checks and fallbacks: `references/runbook.md`.
+Open the section you need.
+
 `${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.
 
-**Backend: Atlassian MCP only** — acli's `confluence page` command is view-only, so
-`createConfluenceContent`/`updateConfluenceContent` are the only way to create or update a page. There is
-no acli path here, unlike Jira. Template lives at
+**Backend: `acli-rest-write.py` (in `atlassian-kit:ops`) or the Atlassian MCP** — acli's own `confluence page`
+command is view-only. The script creates and updates pages with plan and apply (Step 5);
+`createConfluenceContent`/`updateConfluenceContent` do it when the MCP is in the session. Template lives at
 [`templates/confluence-spec.md`](templates/confluence-spec.md).
 
 **v2 call shapes:** the prose below says `contentFormat: "markdown"|"adf"|"html"`, which is v1's
@@ -99,7 +102,7 @@ Show resolved metadata (site, space, parent, title) + rendered Thai content as a
 
 ## Step 5 — Create
 
-> **Status, 2026-11-19:** no Atlassian MCP tools are available here. Page create/update goes through `acli-rest-write.py` `page-create` / `page-fetch` + `page-update` (GET-only `page-fetch` snapshots the page as ADF into `page-<id>-v<N>.{adf,base}.json`; `page-update` refuses an edit from a stale base and any edit that drops macro/panel/table etc. nodes without `--allow-node-loss`; `apply` sends and reads back). Draft with plan, show the preview, and wait for the operator's explicit `apply <file> --confirm <hash>`. **First live write is currently blocked by missing site permissions, so say that and stop after the preview.**
+> **Status, 2026-11-19:** no Atlassian MCP tools are available here. Page create/update goes through `acli-rest-write.py` `page-create` / `page-fetch` + `page-update` (GET-only `page-fetch` snapshots the page as ADF into `page-<id>-v<N>.{adf,base}.json`; `page-update` refuses an edit from a stale base and any edit that drops macro/panel/table etc. nodes without `--allow-node-loss`; `apply` sends and reads back). Draft with plan, show the preview, and wait for the operator's explicit `apply <file> --confirm <hash>`. **Stop after the preview until that go-ahead.**
 
 ```
 mcp__plugin_atlassian_atlassian__createConfluenceContent (v1: `createConfluencePage`)
@@ -178,8 +181,9 @@ step as required.
 ## Editing an existing page
 
 There's no verified append/patch mechanism for Confluence (unlike `jira-content`'s `acli-edit.sh` for Jira)
-— treat `updateConfluenceContent` as replacing the **entire** body, so the flow is a manual
-read-modify-write, not a script. (Atlassian's v2 tool list says it also does "granular edits";
+— treat `updateConfluenceContent` as replacing the **entire** body, so the MCP flow is a manual
+read-modify-write, not a script. (The script path, `page-fetch` then `page-update` in Step 5, replaces the body too,
+and refuses a stale base or lost macros by itself.) (Atlassian's v2 tool list says it also does "granular edits";
 that path and its parameters are not verified here. Until they are, don't use granular edits: the
 macro check, step 2.5 and the verify step below all assume a full-body replace.)
 
@@ -247,7 +251,7 @@ never `"markdown"`. Markdown is only safe when the page has zero macro/expand no
      v1: cloudId, pageId, title, body: <ADF JSON>, contentFormat: "adf"
      v2 ADF writes are not yet verified: confirm "adf" is an accepted body.format in the live
      schema first. If it isn't, stop and tell the user; never fall back to markdown on a macro page.
-   — either way, genuine MCP-only step, acli's confluence page command cannot write.
+   — acli's confluence page command cannot write; without the MCP use `page-update` (Step 5).
    Title: v1 took `title` on update; Atlassian's v2 update example has no `title`, so check the
    live schema before renaming a page on v2.
 
@@ -261,7 +265,7 @@ version, update only on the user's explicit go-ahead.
 
 ## Known limitations
 
-- **No script → live-write bridge for large bodies.** `createConfluenceContent`/`updateConfluenceContent`
+- **No script → live-write bridge on the MCP path.** `createConfluenceContent`/`updateConfluenceContent`
   take `body` as a literal text parameter — there is no way to point the tool at a script's output
   file. Any script that produces a full-page body (e.g. `scripts/inject-mermaid-macros.py`) still
   needs its output file copied into the tool call by hand, however large the page — the MCP layer
@@ -270,16 +274,15 @@ version, update only on the user's explicit go-ahead.
   page back and diff its content against the script's own output file (see the diff pattern in
   `scripts/inject-mermaid-macros.py`'s usage). Treat that verification step as required, not
   optional, for any hand-copied write past a few KB — a silent transcription slip is otherwise
-  undetectable. The real fix is a script that calls the Atlassian REST API directly (`curl` + an API
-  token) instead of routing through the MCP tool's parameter — out of scope until a repeat pain
-  point justifies building it.
+  undetectable. For a large body use `acli-rest-write.py` `page-create`/`page-update` instead: it reads
+  the body from a file and reads the page back.
 
 ## Input Contract
 
 - **Required (create):** title, business reason, scope, at least one requirement with its own AC.
 - **Required (edit):** the page (ID, tiny-link, or title to resolve) and what should change.
 - **Optional:** parent page (for nesting), explicit space (asks if ambiguous).
-- **Tooling:** Atlassian MCP only. If unavailable, ask the user to enable the Atlassian MCP plugin.
+- **Tooling:** `acli-rest-write.py` with the credentials from `atlassian-kit:setup`, or the Atlassian MCP.
 
 ## Output Format
 
@@ -289,7 +292,7 @@ version, update only on the user's explicit go-ahead.
 
 ## Failure Modes
 
-- Atlassian MCP not available; ask the user to enable it (no acli fallback exists for page create/update).
+- Atlassian MCP not available: use `acli-rest-write.py` (Step 5). Its credentials are missing too: run `atlassian-kit:setup`.
 - Space not found or ambiguous; ask the user to confirm.
 - `inject-mermaid-macros.py` exits `FATAL` on an empty site value: stop and ask the user for it. Never
   guess it or copy it from another site; the page stays as plain code blocks until it is set.

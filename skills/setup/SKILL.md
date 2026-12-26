@@ -7,6 +7,8 @@ description: Set up atlassian-kit on a new machine: check acli, create the crede
 
 Run the steps in order. Stop at the first FAIL and fix it before the next step.
 
+Which skill fits and what to pair it with: `references/playbook.md`. The calls, checks and fallbacks: `references/runbook.md`. Open the section you need.
+
 `${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.
 
 ## 1. Prerequisites
@@ -35,7 +37,7 @@ Run this in your own terminal (not through the agent). The path is absolute, so 
 python3 "${CLAUDE_SKILL_DIR}/scripts/setup_credentials.py"
 ```
 
-It asks for the site (for example `your-site.atlassian.net`), your Atlassian email, the three tokens through a hidden prompt (Jira, Confluence, acli login), then the expiry date of each token (YYYY-MM-DD). It writes `~/.claude/atlassian.env` with five keys and restricts the file to your user. Replacing an existing file rewrites all five keys and drops any optional override lines you added by hand. The expiry dates go to `~/.claude/atlassian-kit-meta.json` (not secret) so doctor can warn.
+It asks for the site (for example `your-site.atlassian.net`), your Atlassian email, the three tokens through a hidden prompt (Jira, Confluence, acli login), then the expiry date of the Jira token and the Confluence token (YYYY-MM-DD). It writes `~/.claude/atlassian.env` with five keys and restricts the file to your user. Replacing an existing file rewrites all five keys and drops any optional override lines you added by hand. The expiry dates go to `~/.claude/atlassian-kit-meta.json` (not secret) so doctor can warn.
 
 To preview without changing anything, run `python3 "${CLAUDE_SKILL_DIR}/scripts/setup_credentials.py" --dry-run`. It lists the prerequisites, the file it would create or replace and the permissions it would set, checks only local facts (acli, Python), asks for nothing and sends nothing. Exit code 1 means a prerequisite is missing.
 

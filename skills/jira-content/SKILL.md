@@ -8,6 +8,8 @@ when_to_use: "Trigger on ANY intent to create/file/open/log/report/raise a bug, 
 
 Create or edit the **content** of a Jira Bug/Story/Task/Epic/Sub-task, or a templated comment — against the team's canonical templates. Defaults to the **PROJ board** when the user doesn't name a project; works on any project / Atlassian site. Jira only — Confluence pages/specs are `atlassian-kit:confluence-content`'s job.
 
+Which skill fits and what to pair it with: `references/playbook.md`. The calls, checks and fallbacks: `references/runbook.md`. Open the section you need.
+
 **Backend: acli-first with Atlassian MCP fallback** — `atlassian-kit:ops` is the mechanical tool this skill drives. This skill owns *what goes in the body*. Templates in `${CLAUDE_SKILL_DIR}/templates/` — see [`templates/README.md`](templates/README.md) for the index.
 
 `${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.

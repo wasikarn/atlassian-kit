@@ -57,7 +57,7 @@ python3 skills/ops/scripts/md2adf.py somefile.md | python3 skills/ops/scripts/ad
 - **Preview before mutate:** bulk ops preview via the same `--jql`; creates render the payload with
   `adf2md.py` first. Replicate in any new writing script.
 - **acli first, Atlassian MCP only for the gaps listed in `skills/ops/SKILL.md` § "When acli
-  can't"** (page create/update are MCP-only). Update that list before using MCP elsewhere.
+  can't"** (page create/update go through `acli-rest-write.py`). Update that list before using MCP elsewhere.
 - **Cross-skill coupling:** `jira-content` wraps `ops` scripts via `../../..` climbs; an ADF or
   script-interface change in `ops` must be checked there. New wrappers resolve their dir with
   `BASH_SOURCE[0]`, not `dirname "$0"`.

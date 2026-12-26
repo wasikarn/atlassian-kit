@@ -8,6 +8,19 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.52] — 2026-12-26
+
+### Added
+
+- `references/playbook.md` and `references/runbook.md` in each skill (confluence-content, jira-content, ops, setup), with one pointer line in each `SKILL.md`. The playbook says when the skill fits and what to pair it with; the runbook gives the calls in order, the expected output, the read-back check and what each `FATAL:` or exit code means.
+
+### Fixed
+
+- `confluence-content/SKILL.md`: pages can be created and updated without the Atlassian MCP, through `acli-rest-write.py`. The text still called the MCP the only way.
+- `ops/SKILL.md` and `confluence-content/SKILL.md`: live writes are no longer described as blocked by missing site permissions; they ran in November 2026. The rule to stop after the preview stays.
+- `README.md`, `CLAUDE.md` and `agents/confluence-expert.md` say the same about page writes. `jira-content/editing.md`: only `acli-edit.sh --dry-run` reads the live ticket.
+- `setup/SKILL.md`: the script asks for the expiry date of the Jira and Confluence tokens, not of the acli login token.
+
 ## [0.4.51] — 2026-12-21
 
 ### Fixed
