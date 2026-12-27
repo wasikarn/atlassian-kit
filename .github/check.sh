@@ -9,6 +9,14 @@ trap 'rm -rf "$tmp"' EXIT
 
 python3 -m py_compile skills/*/scripts/*.py
 for f in skills/*/scripts/*.sh .github/*.sh; do bash -n "$f"; done
+.github/test-check-version-bump.sh
+
+# Claude Code cuts a skill's description + when_to_use at 1,536 characters in the skill listing
+python3 - skills/*/SKILL.md <<'EOF'
+import re, sys
+size = {p: sum(map(len, re.findall(r'^(?:description|when_to_use): "?(.*?)"?$', open(p, encoding="utf-8").read().split("\n---")[0], re.M))) for p in sys.argv[1:]}
+sys.exit("\n".join(f"FAIL: {p}: listing text is {n} characters, over 1536" for p, n in size.items() if not 0 < n <= 1536) or 0)
+EOF
 
 printf '# sample\n\n- a\n- b\n' > "$tmp/roundtrip.md"
 python3 skills/ops/scripts/md2adf.py "$tmp/roundtrip.md" | python3 skills/ops/scripts/adf2md.py - >/dev/null
