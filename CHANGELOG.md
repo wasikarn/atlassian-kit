@@ -8,6 +8,18 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.60] — 2026-12-27
+
+### Fixed
+
+- `docs/runbook.md` R7 counted finished tickets with `resolved`, which prints 0 on a project that never sets a resolution. It now uses `statusCategoryChangedDate`, bounds the reopened count on both sides, and keeps the two periods in separate files.
+- `docs/runbook.md` R2 and R4: full paths in the page step, spec links copied from the editor (`edit-v2`, `pageId=`), and a criteria check that a sentence starting with "เมื่อวาน" no longer passes.
+- `docs/runbook.md` R1, R6 and R7: the "Tested" lines now name the live reads that ran.
+- `adf2md.py`: an image or a link card inside a table cell is shown instead of dropped.
+- `jira-content`: its trigger text was over the 1,536 characters Claude Code lists, so the end of the routing rule was cut. `check.sh` now measures it for every skill.
+- `check-version-bump.sh`: `docs/` and `templates/` are plugin content too, uncommitted and new files count, and a mistyped base fails instead of passing. It has tests now.
+- `jira-content` and `ops`: issue types, transitions, account ids and page writes point at the REST scripts first, not at the MCP as the only way.
+
 ## [0.4.59] — 2026-12-27
 
 ### Changed

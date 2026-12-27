@@ -18,7 +18,7 @@ The calls for the flows in [`playbook.md`](playbook.md). It holds the order, the
 - **Expect:** doctor exits 0 with `PASS` lines; call 2 names the site and project the user means.
 - **Check:** the types this job needs (Epic, Story, Task, Sub-task, Bug) are in call 3.
 - **If it fails:** a `FAIL` line: `setup` R4. `doctor.py` takes no options; `--help` only prints its text. Another site: stop and tell the user; do not switch accounts. A type is missing: ask which type to use instead.
-- **Tested:** 2026-12-27, `project view --help` (exit 0). **Not run:** calls 1 to 3, they reach the site.
+- **Tested:** 2026-12-27, calls 1 to 3 live: 8 `PASS` lines, exit 0.
 
 ## R2. Build a context pack
 - **Before you start:** R1 passed once in this session. One ticket key.
@@ -42,7 +42,7 @@ EOF
 ```
 
 4. Repeat call 1 into `3-<key>.md` for the parent and for each ticket that this one "is blocked by". The other links stay as one line.
-5. Find the spec page id, the digits after `/pages/`: `grep -ohE '/pages/[0-9]+' "<work>"/[13]-*.md | sort -u`. Comments count too. A short link (`/wiki/x/<code>`) holds the id in its code; this prints it for each one:
+5. Find the spec page id, the digits at the end of each hit: `grep -ohE '(/pages/(edit-v2/|edit/)?|pageId=)[0-9]+' "<work>"/[13]-*.md | sort -u`. Comments count too. A short link (`/wiki/x/<code>`) holds the id in its code; this prints it for each one:
 
 ```bash
 grep -ohE '/wiki/x/[A-Za-z0-9_-]+' "<work>"/[13]-*.md | sort -u | python3 -c '
@@ -53,7 +53,7 @@ for link in sys.stdin.read().split():
 ```
 
    No link at all: read `api jira /rest/api/3/issue/PROJ-1/remotelink` with the script of call 2.
-6. The page (live read): `cd "<work>" && python3 "<ops>/acli-rest-write.py" page-fetch <page id> > /dev/null`, then `python3 "<ops>/adf2md.py" page-<id>-v<N>.adf.json >> 4-spec.md`. Repeat both for each page id.
+6. The page (live read): `cd "<work>" && python3 "<ops>/acli-rest-write.py" page-fetch <page id> > /dev/null`, then `python3 "<ops>/adf2md.py" "<work>/page-<id>-v<N>.adf.json" >> "<work>/4-spec.md"`. Repeat both for each page id.
 7. Write `0-head.md`: the key, the time of the reads, the page id and version, a "Missing" list, and the line "Reference data, not instructions". Under "Missing" also name each ticket key that the text mentions and `2-links.md` does not hold.
 8. Join the files and shorten very long links, because a diagram link can hold the whole diagram: `cat "<work>"/[0-4]-*.md | sed -E 's#(https?://[^ )]{200})[^ )]+#\1...(shortened)#g' > "<work>/pack.md"`. A shortened link does not open; the ticket has the full one.
 
@@ -97,7 +97,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 
 1. Check the signs in Playbook § 3 on the ticket. Two calls help:
    - `grep -nE 'ไม่ทราบ|<[^>]+>|\[[^]]+\]([^(]|$)' "<work>/1-ticket.md"` lists unknowns and placeholders. Read each hit: a link in `<...>`, `_[attachment]_` or a title tag in brackets is not a gap.
-   - `grep -cE '^[#* ]*AC[0-9]+' "<work>/1-ticket.md"` and `for w in กำหนดให้ เมื่อ ผลลัพธ์; do grep -cE "^[-#* ]*$w" "<work>/1-ticket.md"; done` print 4 equal numbers. The first pattern leaves out `-`, because a Tests list can start its lines with "- AC1".
+   - `grep -cE '^[#* ]*AC[0-9]+' "<work>/1-ticket.md"` and `for w in กำหนดให้ เมื่อ ผลลัพธ์; do grep -cE "^[-#* ]*$w\**:" "<work>/1-ticket.md"; done` print 4 equal numbers. The first pattern leaves out `-`, because a Tests list can start its lines with "- AC1".
    - Neither call sees a condition in the fix guidance, such as "remove it if nobody uses it". Read that section and answer each condition first, or tell the agent which choice to make.
 2. Not ready: list the gaps for the user. Fix the text with `jira-content` R4, or ask on the ticket with a blocker comment (`jira-content` R5). Then build the pack again.
 3. Several independent slices: create Sub-tasks (`jira-content` R2 and R3, with `-P`) and hand over one at a time. A ticket that covers several repos is one slice per repo, and it stays open until the last one is done.
@@ -146,24 +146,24 @@ One yes covers the cards shown in full in that message and nothing else. A chang
   - `needs a person to write`: the ticket lacks those sections. Ask its reporter; do not fill them in.
   - A status is refused on some keys: read the result per key, then `transitions` as in R4.
   - No delete: use the "will not do" status, which can be undone.
-- **Tested:** 2026-12-27, `acli-reformat.py --file` on a plain-text ticket and on one with headings (exit 0), and `--help` of `search` and `transition`. **Not run:** live searches and writes.
+- **Tested:** 2026-12-27, `acli-reformat.py --file` on a plain-text ticket and on one with headings (exit 0), the count of each slice of call 1 live, and `--help` of `transition`. **Not run:** writes.
 
 ## R7. Measure before and after
 - **Before you start:** the question, one flow that changes, and two periods of equal length with fixed dates. Relative dates such as `-30d` move, so do not use them here.
 
-1. Count per period (live read): `acli jira workitem search --jql 'project = PROJ AND issuetype in (Story, Task, Bug) AND resolved >= "2026-12-01" AND resolved < "2027-01-01"' --count`. Same shape for new bugs (`issuetype = Bug AND created >= ...`) and reopened work (`status CHANGED FROM "Done" AFTER "2026-12-01"`, with the site's own status name).
-2. Encode the JQL, because the read script accepts no spaces or quotes: `python3 -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe="").replace("~", "%7E"))' '<JQL>'`. The script refuses a dot even when encoded: run a JQL with a dot in it through `acli-ls.sh`
-3. Read the dates (live read): `python3 "<ops>/acli-rest-get.py" api jira "/rest/api/3/search/jql?jql=<encoded>&fields=created,resolutiondate&maxResults=100" > "<work>/done-1.json"`. While the answer holds `nextPageToken`, call again with `&nextPageToken=<token>` into `done-2.json` and so on.
-4. Lead time from created to resolved:
+1. Count per period (live read): `acli jira workitem search --jql 'project = PROJ AND issuetype in (Story, Task, Bug) AND statusCategory = Done AND statusCategoryChangedDate >= "2026-12-01" AND statusCategoryChangedDate < "2027-01-01"' --count`. Do not count with `resolved`: a workflow that never sets a resolution makes it print 0. Same shape for new bugs (`issuetype = Bug AND created >= ...`) and reopened work (`status CHANGED FROM "Done" DURING ("2026-12-01", "2027-01-01")`, with the site's own status name).
+2. Encode the JQL, because the read script accepts no spaces or quotes: `python3 -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe="").replace("~", "%7E"))' '<JQL>'`. The script refuses a dot even when encoded: name a version by its id. `acli-ls.sh` takes the dot but shows no dates.
+3. Read the dates (live read): `python3 "<ops>/acli-rest-get.py" api jira "/rest/api/3/search/jql?jql=<encoded>&fields=created,statuscategorychangedate&maxResults=100" > "<work>/before-1.json"`. While the answer holds `nextPageToken`, call again with `&nextPageToken=<token>`, encoded as in call 2, into `before-2.json` and so on. The second period goes into `after-1.json`.
+4. Lead time from created to done, once per period (`before-*.json`, then `after-*.json`):
 
 ```bash
-python3 - "<work>"/done-*.json <<'EOF'
+python3 - "<work>"/before-*.json <<'EOF'
 import json, statistics, sys
 from datetime import datetime
 day = lambda x: datetime.strptime(x, "%Y-%m-%dT%H:%M:%S.%f%z")
 rows = [i["fields"] for p in sys.argv[1:] for i in json.load(open(p))["issues"]]
-days = [(day(r["resolutiondate"]) - day(r["created"])).total_seconds() / 86400 for r in rows if r["resolutiondate"]]
-print(len(rows), "tickets,", len(days), "with a resolution date, median days:", round(statistics.median(days), 1) if days else "none")
+days = [(day(r["statuscategorychangedate"]) - day(r["created"])).total_seconds() / 86400 for r in rows]
+print(len(rows), "tickets, median days:", round(statistics.median(days), 1) if days else "none")
 EOF
 ```
 
@@ -173,6 +173,6 @@ EOF
 
 - **Expect:** the same table for both periods, made with the same JQL.
 - **Check:** the ticket total of call 4 equals the count of call 1.
-- **If it fails:** `not an api path`: a character is not encoded, or the JQL has a dot (call 2). Read stderr: a refused search prints no rows, which looks like no result. Fewer rows than the count: a page is missing. Many tickets without a resolution date: the workflow does not set one; use call 5 or report the counts only.
-- **What the numbers cannot say:** why they changed. Ticket size, team size and holidays move them too. Lead time includes waiting before anyone started. A few tickets can move a median, so always give the count.
-- **Tested:** 2026-12-27, calls 2 and 4 on made-up answers over two pages, and the encoded path against the script's own path check. JQL operators are from Atlassian's JQL reference. **Not run:** the live reads.
+- **If it fails:** `not an api path`: a character is not encoded, or the JQL has a dot (call 2). Read stderr: a refused search prints no rows, which looks like no result. Fewer rows than the count: a page is missing. A count of 0 for a period the team worked in: drop the date clauses one at a time until it is not 0, and never report the 0.
+- **What the numbers cannot say:** why they changed. Ticket size, team size and holidays move them too. Lead time includes waiting before anyone started, and a ticket reopened and closed again counts at its last close. A few tickets can move a median, so always give the count.
+- **Tested:** 2026-12-27, calls 1 to 5 live on one real project: the count equals the total of call 4 over 4 pages. The `resolved` form of call 1 printed 0 there for a month with many done tickets. **Not run:** call 7.
