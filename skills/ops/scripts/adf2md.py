@@ -174,7 +174,10 @@ def render_table(node):
 
 
 def inline_cell(cell):
-    return " ".join(inline(c.get("content", [])) for c in cell.get("content", []) if isinstance(c, dict)).strip()
+    # an image or a card has no text of its own, so inline() alone would drop it silently
+    bare = ("mediaSingle", "mediaGroup", "blockCard", "embedCard")
+    return " ".join(render_block(c) if c.get("type") in bare else inline(c.get("content", []))
+                    for c in cell.get("content", []) if isinstance(c, dict)).strip()
 
 
 def render_doc(doc):

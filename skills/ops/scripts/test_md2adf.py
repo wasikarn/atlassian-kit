@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from adf2md import render_doc  # noqa: E402
 from md2adf import parse  # noqa: E402
 
 
@@ -100,6 +101,16 @@ def _payload(*args):
     r = subprocess.run([sys.executable, str(Path(__file__).parent / "md2adf.py"), "-", *args],
                        input="body", capture_output=True, text=True)
     return r.returncode, (json.loads(r.stdout) if r.returncode == 0 else r.stderr)
+
+
+def test_adf2md_keeps_an_image_and_a_card_inside_a_table_cell():
+    cell = lambda *c: {"type": "tableCell", "content": list(c)}
+    doc = {"type": "doc", "version": 1, "content": [{"type": "table", "content": [{"type": "tableRow", "content": [
+        cell({"type": "mediaSingle", "content": [{"type": "media", "attrs": {}}]}),
+        cell({"type": "blockCard", "attrs": {"url": "https://x.test/pages/1"}}),
+        cell({"type": "paragraph", "content": [{"type": "text", "text": "a"}]})]}]}]}
+    out = render_doc(doc)
+    assert "| _[attachment]_ | <https://x.test/pages/1> | a |" in out, out
 
 
 def test_attrs_flag_puts_extra_fields_under_additional_attributes():
