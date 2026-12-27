@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.56] — 2026-12-27
+
+### Fixed
+
+- `docs/runbook.md`, after the first run of R2 on a real ticket: R4 and R5 count acceptance criteria without the lines of a Tests list that start with "- AC1"; the pack shortens links over 200 characters; the check finds an empty page; ticket keys named only in the text go under "Missing".
+
 ## [0.4.55] — 2026-12-27
 
 ### Fixed

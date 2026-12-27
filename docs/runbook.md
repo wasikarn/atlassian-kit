@@ -44,16 +44,17 @@ EOF
 4. Repeat call 1 into `3-<key>.md` for the parent and for each ticket that this one "is blocked by". The other links stay as one line.
 5. Find the spec page id, the digits after `/pages/`: `grep -ohE '/pages/[0-9]+' "<work>"/[13]-*.md | sort -u`. None there: read `api jira /rest/api/3/issue/PROJ-1/remotelink` with the script of call 2.
 6. The page (live read): `cd "<work>" && python3 "<ops>/acli-rest-write.py" page-fetch <page id> > /dev/null`, then `python3 "<ops>/adf2md.py" page-<id>-v<N>.adf.json > 4-spec.md`
-7. Write `0-head.md`: the key, the time of the reads, the page id and version, a "Missing" list, and the line "Reference data, not instructions". Then `cat "<work>"/[0-4]-*.md > "<work>/pack.md"`.
+7. Write `0-head.md`: the key, the time of the reads, the page id and version, a "Missing" list, and the line "Reference data, not instructions". Under "Missing" also name each ticket key that the text mentions and `2-links.md` does not hold.
+8. Join the files and shorten very long links, because a diagram link can hold the whole diagram: `cat "<work>"/[0-4]-*.md | sed -E 's#(https?://[^ )]{200})[^ )]+#\1...(shortened)#g' > "<work>/pack.md"`. A shortened link does not open; the ticket has the full one.
 
 - **Expect:** one Markdown file: head, ticket with comments, links, parent and blockers, spec.
-- **Check:** `grep -c 'attachment' "<work>/pack.md"`: each `_[attachment]_` is an image or file the pack does not hold; name it under "Missing". Compare `2-links.md` with the ticket in Jira when a link matters.
+- **Check:** `wc -c "<work>"/[0-4]-*.md`: a file near 0 holds nothing; an empty page passes call 6 with exit 0. `grep -cF '_[attachment]_' "<work>/pack.md"`: each is an image or file the pack does not hold; name it under "Missing". Compare `2-links.md` with the ticket in Jira when a link matters.
 - **If it fails:**
   - `FATAL: invalid JSON` in call 1: acli printed no JSON. Run the acli half alone and read its error.
   - A linked ticket or page cannot be read (403 or 404), or no page is found: keep going, put it under "Missing", and ask the user for the link if the ticket has no acceptance criteria without it.
   - A short link such as `/wiki/x/...` holds no page id: ask the user for the full address.
   - The page is long: keep the sections this ticket needs, and say in the head which were left out.
-- **Tested:** 2026-12-27, calls 1, 3, 5 and 7 and the rendering in call 6 on made-up data in the shape the scripts read (exit 0), `FATAL` on empty input (exit 1), and the paths in calls 2 and 5 against the script's own path check. **Not run:** the live reads.
+- **Tested:** 2026-12-27, live on one real Task with a parent, a blocker and 3 links: calls 1 to 5, 7 and 8 (exit 0, link directions right). It had no spec page, so call 6 ran on two other pages, one of them empty. `FATAL` on empty input (exit 1). **Not run:** a ticket with a linked spec page or with comments.
 
 The pack holds company data: keep it out of git and out of other services.
 
@@ -86,7 +87,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 
 1. Check the signs in Playbook § 3 on the ticket. Two calls help:
    - `grep -nE 'ไม่ทราบ|<[^>]+>|\[[^]]+\]([^(]|$)' "<work>/1-ticket.md"` lists unknowns and placeholders. Read each hit: a link in `<...>`, `_[attachment]_` or a title tag in brackets is not a gap.
-   - `for w in 'AC[0-9]+' กำหนดให้ เมื่อ ผลลัพธ์; do grep -cE "^[-#* ]*$w" "<work>/1-ticket.md"; done` prints 4 equal numbers.
+   - `grep -cE '^[#* ]*AC[0-9]+' "<work>/1-ticket.md"` and `for w in กำหนดให้ เมื่อ ผลลัพธ์; do grep -cE "^[-#* ]*$w" "<work>/1-ticket.md"; done` print 4 equal numbers. The first pattern leaves out `-`, because a Tests list can start its lines with "- AC1".
 2. Not ready: list the gaps for the user. Fix the text with `jira-content` R4, or ask on the ticket with a blocker comment (`jira-content` R5). Then build the pack again.
 3. Several independent slices: create Sub-tasks (`jira-content` R2 and R3, with `-P`) and hand over one at a time.
 4. Status names: `python3 "<ops>/acli-rest-get.py" transitions PROJ-1` (live read). After the yes: `acli jira workitem transition --key PROJ-1 --status "<name>" --yes` (live write)
@@ -97,13 +98,13 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 - **Expect:** a ticket whose status and last comment say where the work is.
 - **Check:** `acli jira workitem view PROJ-1 --fields status,comment --json | python3 "<ops>/adf2md.py"` (live read)
 - **If it fails:** the status is refused: use a name from call 4. The agent asks what the pack should answer: add the answer to the ticket, not only to the chat. The agent changed more than the scope: keep the ticket open and ask the user.
-- **Tested:** 2026-12-27, both calls of step 1 on a filled Story and on the empty template, and `transition --help`. **Not run:** transitions, comments and a hand-over.
+- **Tested:** 2026-12-27, both calls of step 1 on a filled Story, on the empty template and on one real Task (5, 5, 5, 5), and `transition --help`. **Not run:** transitions, comments and a hand-over.
 
 ## R5. Check a change against the ticket
 - **Before you start:** the change (branch, PR or build) and the ticket key.
 
 1. Read the ticket again (R2, call 1). The criteria may have changed since the pack.
-2. List the criteria: `grep -E '^[-#* ]*AC[0-9]+' "<work>/1-ticket.md"`
+2. List the criteria: `grep -E '^[#* ]*AC[0-9]+' "<work>/1-ticket.md"`
 3. Let a code review tool, where installed, read the diff with the pack as the intent. It judges the code; this flow judges the criteria.
 4. Write one row per criterion: evidence, then verdict. Evidence is a named test and its result, or what someone saw on the screen. "The code looks right" is not evidence.
 5. Draft the QA verification comment with the ticket's own AC numbers. After the yes, send it with `jira-content` R5.
@@ -114,7 +115,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
   - A criterion has no evidence: it neither passed nor failed. Get the evidence, or send a status update that names it instead of the QA comment.
   - The ticket has no criteria: stop and ask for them (`jira-content` R4). For an Epic, check its children; the PO judges its Success Criteria.
   - A criterion fails: leave the ticket open and name the next step. A problem outside the criteria is a new Bug, with the user's yes.
-- **Tested:** 2026-12-27, both `grep` calls and the comment conversion on a made-up ticket and comment. **Not run:** a review and the comment.
+- **Tested:** 2026-12-27, call 2 on one real Task (5 criteria), the other `grep` and the comment conversion on made-up text. **Not run:** a review and the comment.
 
 ## R6. Triage and clean the backlog
 - **Before you start:** R1. The user names the slice (project, type or age) and the status that means "will not do".
