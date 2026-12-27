@@ -8,6 +8,16 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.55] — 2026-12-27
+
+### Fixed
+
+- `setup/scripts/doctor.py`: `--help` prints the help and any other argument is refused (exit 2). Before, every argument was ignored and the live check started.
+- `jira-content/templates/fields.md`: the Team and Sprint searches are percent-encoded, because `acli-rest-get.py` refuses spaces; the text says which board reads work and that a board's sprints cannot be read.
+- `ops/REFERENCE.md` and `jira-content/SKILL.md`: an assignee known only by accountId is looked up with `find-user` and set with `acli-assign.sh` or `--assignee` at create, not through the Atlassian MCP.
+- `jira-content/SKILL.md`: an explicit environment no longer moves the create to the MCP; `-a` sets it.
+- One statement on a parent at create in `fields.md`, both `SKILL.md` files and `REFERENCE.md`: required for a Sub-task, not verified for a Story or Task under an Epic, so read it back.
+
 ## [0.4.54] — 2026-12-27
 
 ### Added

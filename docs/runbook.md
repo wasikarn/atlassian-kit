@@ -17,7 +17,7 @@ The calls for the flows in [`playbook.md`](playbook.md). It holds the order, the
 
 - **Expect:** doctor exits 0 with `PASS` lines; call 2 names the site and project the user means.
 - **Check:** the types this job needs (Epic, Story, Task, Sub-task, Bug) are in call 3.
-- **If it fails:** a `FAIL` line: `setup` R4. `doctor.py` has no options: any argument, `--help` too, starts the live check. Another site: stop and tell the user; do not switch accounts. A type is missing: ask which type to use instead.
+- **If it fails:** a `FAIL` line: `setup` R4. `doctor.py` takes no options; `--help` only prints its text. Another site: stop and tell the user; do not switch accounts. A type is missing: ask which type to use instead.
 - **Tested:** 2026-12-27, `project view --help` (exit 0). **Not run:** calls 1 to 3, they reach the site.
 
 ## R2. Build a context pack

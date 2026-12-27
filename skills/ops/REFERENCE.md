@@ -115,7 +115,7 @@ acli jira workitem edit --generate-json   # then --from-json
 ```
 Flags → `references/REFERENCE-detail.md` § edit.
 
-> ⚠️ **`edit` can't do everything.** It has **no `parent` field** and `--from-json` rejects a `parent` key — re-parenting / setting an Epic parent on an *existing* issue needs `acli-rest-write.py plan issue-set --parent`, or the MCP (`editJiraIssue cloudId:<id> issueIdOrKey:"<KEY>" fields:{parent:{key:"…"}}`; `--parent`/`parentIssueId` work only at *create* time for sub-tasks). `--from-json` also rejects `fixVersions` and `update` as `unknown field`. See SKILL.md "When acli can't".
+> ⚠️ **`edit` can't do everything.** It has **no `parent` field** and `--from-json` rejects a `parent` key — re-parenting / setting an Epic parent on an *existing* issue needs `acli-rest-write.py plan issue-set --parent`, or the MCP (`editJiraIssue cloudId:<id> issueIdOrKey:"<KEY>" fields:{parent:{key:"…"}}`; `--parent`/`parentIssueId` work only at *create* time: required for a Sub-task, not verified for a Story or Task under an Epic). `--from-json` also rejects `fixVersions` and `update` as `unknown field`. See SKILL.md "When acli can't".
 
 > ⚠️ **`--description` REPLACES the whole description — it does not append.** Verified by create+delete: a naive `edit --description "X"` wipes all existing content (0 original sections survive). To **add**, **change**, or **remove one section** while keeping the rest, you must read-modify-write the ADF (all three verified e2e — append/edit/remove a section, original untouched):
 > ```bash
@@ -141,7 +141,7 @@ acli jira workitem assign --from-file issues.txt --remove-assignee --json
 ```
 Flags → `references/REFERENCE-detail.md` § assign.
 
-> ⚠️ **`--assignee` resolves `@me` | `default` | EMAIL only.** A raw **accountId silently UNassigns** — acli reports "successfully unassigned" and clears the field (verified) — with one exception: passing **your own** accountId works normally (only *other users'* accountIds trigger the silent unassign). Many users hide their email (privacy), so `reporter/assignee.emailAddress` is null and there's no email to pass. Then assign via the Atlassian MCP: `editJiraIssue cloudId:<id> issueIdOrKey:"<KEY>" fields:{assignee:{accountId:"…"}}` (v1 shape; check the v2 schema). Resolve the id first: on v2 `executeRead(name="lookupJiraAccountId", cloudId="<id>", inputs={"query": "<name|email>"})`; on v1 `lookupJiraAccountId cloudId:<id> searchString:"<name|email>"` (see `SKILL.md` § "When acli can't").
+> ⚠️ **`--assignee` resolves `@me` | `default` | EMAIL only.** A raw **accountId silently UNassigns** — acli reports "successfully unassigned" and clears the field (verified) — with one exception: passing **your own** accountId works normally (only *other users'* accountIds trigger the silent unassign). Many users hide their email (privacy), so `reporter/assignee.emailAddress` is null and there's no email to pass. Then resolve the id with `python3 ${CLAUDE_SKILL_DIR}/scripts/acli-rest-get.py find-user "<name|email prefix>"` and assign with `bash ${CLAUDE_SKILL_DIR}/scripts/acli-assign.sh KEY ACCOUNT_ID` (add `--dry-run` to preview). The Atlassian MCP is not needed; it is the fallback in `SKILL.md` § "When acli can't".
 
 ### comment
 ```bash

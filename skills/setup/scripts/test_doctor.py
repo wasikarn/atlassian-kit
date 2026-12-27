@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Behaviour checks for doctor.py (plain asserts, stub acli and stub runner)."""
+import io
 import os
 import sys
 import tempfile
@@ -109,12 +110,28 @@ def test_main_exit_code_ignores_warn_but_fails_on_fail():
     try:
         sys.stdout = open(os.devnull, "w")
         doctor.run_checks = lambda: [("a", "WARN", "x"), ("b", "PASS", "y")]
-        assert doctor.main() == 0
+        assert doctor.main([]) == 0
         doctor.run_checks = lambda: [("a", "WARN", "x"), ("b", "FAIL", "y")]
-        assert doctor.main() == 1
+        assert doctor.main([]) == 1
     finally:
         sys.stdout.close()
         sys.stdout, doctor.run_checks = out, real
+
+
+def test_arguments_never_start_a_check():
+    real, out, err = doctor.run_checks, sys.stdout, sys.stderr
+
+    def boom():
+        raise AssertionError("a check ran")
+    doctor.run_checks = boom
+    try:
+        for args, code in ((["--help"], 0), (["-h"], 0), (["--dry-run"], 2), (["--help", "x"], 2)):
+            sys.stdout, sys.stderr = io.StringIO(), io.StringIO()
+            got, shown, said = doctor.main(args), sys.stdout.getvalue(), sys.stderr.getvalue()
+            assert got == code, (args, got)
+            assert ("health check" in shown) if code == 0 else said.startswith("FATAL:"), (args, shown, said)
+    finally:
+        doctor.run_checks, sys.stdout, sys.stderr = real, out, err
 
 
 def test_login_failure_is_reported_and_blocks_the_smoke():

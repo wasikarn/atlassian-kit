@@ -56,10 +56,10 @@ Write the body in **Thai** using the matching template. Wording rules for the ti
 - **Other fields** (priority beyond the default, assignee, due date, start date, components, fix versions) — [`templates/fields.md`](templates/fields.md) lists what each type supports, the value format and what is not supported yet.
 - **Priority** — **Bug:** money/data-loss/blocked-workflow → `High`; functional w/ workaround → `Medium`; cosmetic → `Low`. **Others:** `Medium` unless user says otherwise.
 - **Labels** — `bug` + 1-2 domain tags (Bug); 1-2 domain tags (others). Do NOT auto-add PO/QA labels.
-- **Environment** *(Bug only)* — Native Jira field. prod/staging/local. Wrap in ADF for MCP fallback.
+- **Environment** *(Bug only)* — Native Jira field. prod/staging/local. Send it at create with `-a` as an ADF document (`templates/fields.md` § Bug only).
 - **Affects versions** *(Bug only)* — Only if user gives a valid version; validate or omit.
-- **Parent** *(Sub-task only)* — Required. Sub-tasks can't be created without one.
-- **Assignee** — Don't set one by default (Jira then applies the project's default assignee, which can be the project lead, not unassigned). Only set if user names one. acli's `--assignee` only resolves `@me`/`default`/email; a raw accountId for anyone *other than yourself* silently unassigns instead (see `atlassian-kit:ops`'s `REFERENCE.md`). When email is privacy-hidden, resolve via `mcp__plugin_atlassian_atlassian__lookupJiraAccountId` (deferred on v2: `executeRead(name="lookupJiraAccountId", cloudId=…, inputs={"query": "<name|email>"})`, see `ops/SKILL.md` § "When acli can't"; v1 took `searchString`), then set `assignee` on v2 (v1: `assignee_account_id`).
+- **Parent** — Required for a Sub-task. Optional for a Story or Task under an Epic: read it back after the create (`templates/fields.md`).
+- **Assignee** — Don't set one by default (Jira then applies the project's default assignee, which can be the project lead, not unassigned). Only set if user names one. `acli jira workitem assign --assignee` only resolves `@me`/`default`/email; a raw accountId for anyone *other than yourself* silently unassigns instead (see `atlassian-kit:ops`'s `REFERENCE.md`). When email is privacy-hidden, look the id up with `acli-rest-get.py find-user "<name>"` (`ops/SKILL.md` § "When acli can't"); pass it at create as `md2adf.sh --assignee <accountId>`, or on an existing ticket with `acli-assign.sh`. Only a create that goes through the MCP sets it there (`mcp-fallback.md`).
 
 ## Step 4 — Preview and confirm
 
@@ -73,7 +73,7 @@ This check isn't limited to fields the metadata table displays — a payload-onl
 
 ## Step 5 — Create
 
-Default to `acli`. Fall back to Atlassian MCP only when acli is unavailable, unauthenticated, or cannot set a required field. "Required" means the *user* explicitly stated a value for a field acli's create schema can't carry (e.g. an explicit environment) — that's what forces the whole create over to MCP. A value *you* inferred rather than the user stating it (e.g. assuming Environment=prod from context) doesn't force the switch by itself: keep acli as the default and state the inferred value in prose per Step 4, since the user hasn't confirmed it yet either. Two drafts can correctly land on different defaults for this reason — check which case actually applies before reading that as an inconsistency.
+Default to `acli`. Fall back to Atlassian MCP only when acli is unavailable, unauthenticated, or cannot set a required field. "Required" means the *user* explicitly stated a value for a field that neither acli's create nor `-a` can carry (`templates/fields.md` lists what `-a` sets; environment, priority, versions and dates are on it, so they stay on acli) — that's what forces the whole create over to MCP. A value *you* inferred rather than the user stating it (e.g. assuming Environment=prod from context) doesn't force the switch by itself: keep acli as the default and state the inferred value in prose per Step 4, since the user hasn't confirmed it yet either. Two drafts can correctly land on different defaults for this reason — check which case actually applies before reading that as an inconsistency.
 
 ### 5a — Jira issue via acli (default)
 

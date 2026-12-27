@@ -16,7 +16,7 @@ Ask for these fields in the same message as the gather questions, as one optiona
 | Labels | all | `labels` (`-l` on `md2adf.sh`) | array of strings |
 | Assignee | all | `assignee` (`--assignee`) | email or accountId; only when the user names one |
 | Reporter | all | leave unset | Jira uses the logged-in user |
-| Parent | Sub-task (required), Story and Task (optional) | `parentIssueId` (`-P`) | issue key, e.g. `PROJ-479` |
+| Parent | Sub-task (required); Story and Task under an Epic (optional, not verified at create) | `parentIssueId` (`-P`) | issue key, e.g. `PROJ-479`. acli's own schema names it for sub-tasks only, so for a Story or Task read the parent back; when it is empty, set it with `acli-rest-write.py plan issue-set --parent` (verified on Tasks under an Epic) |
 | Priority | all | `additionalAttributes.priority` | `{"name": "Low"}`; names are Highest, High, Medium, Low, Lowest |
 | Due date | all | `additionalAttributes.duedate` | `"2026-12-31"` (YYYY-MM-DD) |
 | Start date | all | `additionalAttributes.customfield_10015` | `"2026-12-01"` (YYYY-MM-DD) |
@@ -42,12 +42,12 @@ Verified end to end: priority, due date, start date, one component, one fix vers
 
 ## Looking up Team and Sprint
 
-Neither has a name lookup in this plugin. Take the id from a ticket that already uses it, with a read-only search through `acli-rest-get.py api jira`:
+Neither has a name lookup in this plugin. Take the id from a ticket that already uses it, with a read-only search through `acli-rest-get.py api jira '<path>'`. The reader refuses spaces, so they are written as `%20`; replace `KEY` with the project key:
 
-- Team: `/rest/api/3/search/jql?jql=project = KEY AND Team is not EMPTY&fields=customfield_10001`; each result holds `{id, name}`.
-- Sprint: `/rest/api/3/search/jql?jql=project = KEY AND sprint is not EMPTY&fields=customfield_10020`; each result holds `{id, name, state, boardId}`.
+- Team: `/rest/api/3/search/jql?jql=project%20=%20KEY%20AND%20Team%20is%20not%20EMPTY&fields=customfield_10001`; each result holds `{id, name}`.
+- Sprint: `/rest/api/3/search/jql?jql=project%20=%20KEY%20AND%20sprint%20is%20not%20EMPTY&fields=customfield_10020`; each result holds `{id, name, state, boardId}`.
 
-The api reader accepts only `/rest/api/3/` paths, so the agile board endpoints are out of reach. A team or sprint that no ticket in the project uses yet therefore cannot be found; ask the user for its id. Prefer a `future` sprint over an `active` one when the ticket is only a test, and never put a real ticket into a closed sprint. Show the resolved name next to the id in the preview.
+The reader also reads boards (`/rest/agile/1.0/board?projectKeyOrId=KEY`, one board, its configuration, properties and features), but not the sprints of a board, and it has no team lookup. A team or sprint that no ticket in the project uses yet therefore cannot be found; ask the user for its id. Prefer a `future` sprint over an `active` one when the ticket is only a test, and never put a real ticket into a closed sprint. Show the resolved name next to the id in the preview.
 
 ## Bug only
 

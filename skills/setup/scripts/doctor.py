@@ -3,6 +3,7 @@
 
 Checks: token expiry from the dates typed at setup (WARN within 30 days, FAIL when past), acli on PATH, credentials file present with the five keys, POSIX mode 600, and a read smoke
 against Jira and Confluence through acli-rest-get.py. Windows ACL is not checked here: SKIP with a reason.
+Takes no options: --help prints this text, any other argument is refused (exit 2). Neither runs a check.
 Exit 0 only when no check FAILs.
 """
 import json
@@ -102,7 +103,14 @@ def run_checks(home=Path.home(), which=shutil.which, runner=None):
     return results
 
 
-def main():
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if args in (["-h"], ["--help"]):
+        print(__doc__.strip())
+        return 0
+    if args:
+        print("FATAL: doctor.py takes no options (only --help)", file=sys.stderr)
+        return 2
     results = run_checks()
     for name, status, detail in results:
         print(f"{status:4}  {name}: {detail}")

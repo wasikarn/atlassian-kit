@@ -42,7 +42,7 @@
 
 - **Expect:** `PASS` lines and exit 0. `WARN` is a token with 30 days or less.
 - **Check:** no `SKIP` line about the Jira or Confluence read: a skipped read was not tested.
-- **If it fails:** exit 1 means at least one `FAIL`.
+- **If it fails:** exit 2: an argument was given; run it without one. Exit 1 means at least one `FAIL`.
   - `credentials file` or `credentials keys`: do R2. `credentials permissions`: `chmod 600` the file.
   - `acli login`: do R3.
   - `token expiry` FAIL: the date you typed has passed. Make a new token, then R2.
