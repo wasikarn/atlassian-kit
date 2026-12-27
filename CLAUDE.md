@@ -6,17 +6,10 @@ loads with the `ops` skill when invoked; do not import it here.
 ## Commands
 
 No build or package manager. Tests are framework-free `test_*.py` scripts beside the code they
-check. Local checks:
+check. One command runs every check, and CI runs the same one; commit only after it exits 0:
 
 ```bash
-python3 -m py_compile skills/*/scripts/*.py
-for f in skills/*/scripts/*.sh; do bash -n "$f"; done
-for t in skills/*/scripts/test_*.py; do python3 "$t" || echo "FAILED: $t"; done
-python3 skills/ops/scripts/md2adf.py somefile.md | python3 skills/ops/scripts/adf2md.py -   # round-trip
-# coverage gate (100% line + branch on the spec engine and its generator; the installed `coverage` CLI runs stdlib scripts):
-( cd skills/ops/scripts && rm -f /tmp/ak.cov && for t in test_rest_ops_spec.py test_gen_spec_index.py test_acli_rest_write.py test_acli_rest_get.py; do coverage run --branch --data-file=/tmp/ak.cov --append "$t" >/dev/null; done; coverage report --data-file=/tmp/ak.cov --include='*/rest_ops_spec.py,*/gen_spec_index.py' --fail-under=100 --show-missing )
-# version gate (CI runs it): plugin content changed since BASE needs a plugin.json version bump
-.github/check-version-bump.sh BASE_SHA
+.github/check.sh origin/develop   # with a base: plugin content changed since it needs a plugin.json version bump
 ```
 
 ## Layout
