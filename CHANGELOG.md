@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.57] — 2026-12-27
+
+### Fixed
+
+- `docs/runbook.md`, after R2 ran on tickets with spec pages and comments: short Confluence links are turned into page ids instead of asking the user; several pages go into one pack; a 404 on a page is explained; R7 encodes `~`, which `acli-rest-get.py` refuses, and says that a dot is refused too.
+
 ## [0.4.56] — 2026-12-27
 
 ### Fixed

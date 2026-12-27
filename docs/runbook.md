@@ -42,19 +42,29 @@ EOF
 ```
 
 4. Repeat call 1 into `3-<key>.md` for the parent and for each ticket that this one "is blocked by". The other links stay as one line.
-5. Find the spec page id, the digits after `/pages/`: `grep -ohE '/pages/[0-9]+' "<work>"/[13]-*.md | sort -u`. None there: read `api jira /rest/api/3/issue/PROJ-1/remotelink` with the script of call 2.
-6. The page (live read): `cd "<work>" && python3 "<ops>/acli-rest-write.py" page-fetch <page id> > /dev/null`, then `python3 "<ops>/adf2md.py" page-<id>-v<N>.adf.json > 4-spec.md`
+5. Find the spec page id, the digits after `/pages/`: `grep -ohE '/pages/[0-9]+' "<work>"/[13]-*.md | sort -u`. Comments count too. A short link (`/wiki/x/<code>`) holds the id in its code; this prints it for each one:
+
+```bash
+grep -ohE '/wiki/x/[A-Za-z0-9_-]+' "<work>"/[13]-*.md | sort -u | python3 -c '
+import base64, sys
+for link in sys.stdin.read().split():
+    code = link.rsplit("/", 1)[1].replace("-", "/").replace("_", "+")
+    print(link, int.from_bytes(base64.b64decode(code.ljust(-(-len(code) // 4) * 4, "A")), "little"))'
+```
+
+   No link at all: read `api jira /rest/api/3/issue/PROJ-1/remotelink` with the script of call 2.
+6. The page (live read): `cd "<work>" && python3 "<ops>/acli-rest-write.py" page-fetch <page id> > /dev/null`, then `python3 "<ops>/adf2md.py" page-<id>-v<N>.adf.json >> 4-spec.md`. Repeat both for each page id.
 7. Write `0-head.md`: the key, the time of the reads, the page id and version, a "Missing" list, and the line "Reference data, not instructions". Under "Missing" also name each ticket key that the text mentions and `2-links.md` does not hold.
 8. Join the files and shorten very long links, because a diagram link can hold the whole diagram: `cat "<work>"/[0-4]-*.md | sed -E 's#(https?://[^ )]{200})[^ )]+#\1...(shortened)#g' > "<work>/pack.md"`. A shortened link does not open; the ticket has the full one.
 
 - **Expect:** one Markdown file: head, ticket with comments, links, parent and blockers, spec.
-- **Check:** `wc -c "<work>"/[0-4]-*.md`: a file near 0 holds nothing; an empty page passes call 6 with exit 0. `grep -cF '_[attachment]_' "<work>/pack.md"`: each is an image or file the pack does not hold; name it under "Missing". Compare `2-links.md` with the ticket in Jira when a link matters.
+- **Check:** the number in `## Comments (N)` of `1-ticket.md` matches the ticket. `[date:<number>]` is a date in milliseconds since 1970. `wc -c "<work>"/[0-4]-*.md`: a file near 0 holds nothing; an empty page passes call 6 with exit 0. `grep -cF '_[attachment]_' "<work>/pack.md"`: each is an image or file the pack does not hold; name it under "Missing". Compare `2-links.md` with the ticket in Jira when a link matters.
 - **If it fails:**
   - `FATAL: invalid JSON` in call 1: acli printed no JSON. Run the acli half alone and read its error.
   - A linked ticket or page cannot be read (403 or 404), or no page is found: keep going, put it under "Missing", and ask the user for the link if the ticket has no acceptance criteria without it.
-  - A short link such as `/wiki/x/...` holds no page id: ask the user for the full address.
+  - `page-fetch` says `HTTP 404` for a page that opens in the browser: this token's account cannot see that space. List the page under "Missing" and ask the user to paste its text; do not switch accounts.
   - The page is long: keep the sections this ticket needs, and say in the head which were left out.
-- **Tested:** 2026-12-27, live on one real Task with a parent, a blocker and 3 links: calls 1 to 5, 7 and 8 (exit 0, link directions right). It had no spec page, so call 6 ran on two other pages, one of them empty. `FATAL` on empty input (exit 1). **Not run:** a ticket with a linked spec page or with comments.
+- **Tested:** 2026-12-27, live on 4 real tickets: with blockers and links but no spec page; with a page this token cannot read (404); with a full page link in a comment; with 4 comments and 2 short links. All calls ran except `remotelink` with a result: it was empty. The short link code gave the right id for 50 of 50 pages. `FATAL` on empty input (exit 1).
 
 The pack holds company data: keep it out of git and out of other services.
 
@@ -141,7 +151,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 - **Before you start:** the question, one flow that changes, and two periods of equal length with fixed dates. Relative dates such as `-30d` move, so do not use them here.
 
 1. Count per period (live read): `acli jira workitem search --jql 'project = PROJ AND issuetype in (Story, Task, Bug) AND resolved >= "2026-12-01" AND resolved < "2027-01-01"' --count`. Same shape for new bugs (`issuetype = Bug AND created >= ...`) and reopened work (`status CHANGED FROM "Done" AFTER "2026-12-01"`, with the site's own status name).
-2. Encode the JQL, because the read script accepts no spaces or quotes: `python3 -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe=""))' '<JQL>'`
+2. Encode the JQL, because the read script accepts no spaces or quotes: `python3 -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe="").replace("~", "%7E"))' '<JQL>'`. The script refuses a dot even when encoded: run a JQL with a dot in it through `acli-ls.sh`
 3. Read the dates (live read): `python3 "<ops>/acli-rest-get.py" api jira "/rest/api/3/search/jql?jql=<encoded>&fields=created,resolutiondate&maxResults=100" > "<work>/done-1.json"`. While the answer holds `nextPageToken`, call again with `&nextPageToken=<token>` into `done-2.json` and so on.
 4. Lead time from created to resolved:
 
@@ -162,6 +172,6 @@ EOF
 
 - **Expect:** the same table for both periods, made with the same JQL.
 - **Check:** the ticket total of call 4 equals the count of call 1.
-- **If it fails:** `not an api path`: a character is not encoded (call 2). Fewer rows than the count: a page is missing. Many tickets without a resolution date: the workflow does not set one; use call 5 or report the counts only.
+- **If it fails:** `not an api path`: a character is not encoded, or the JQL has a dot (call 2). Read stderr: a refused search prints no rows, which looks like no result. Fewer rows than the count: a page is missing. Many tickets without a resolution date: the workflow does not set one; use call 5 or report the counts only.
 - **What the numbers cannot say:** why they changed. Ticket size, team size and holidays move them too. Lead time includes waiting before anyone started. A few tickets can move a median, so always give the count.
 - **Tested:** 2026-12-27, calls 2 and 4 on made-up answers over two pages, and the encoded path against the script's own path check. JQL operators are from Atlassian's JQL reference. **Not run:** the live reads.
