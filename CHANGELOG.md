@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.59] — 2026-12-27
+
+### Changed
+
+- `docs/runbook.md` R4 and `skills/jira-content/references/runbook.md` R5: the "Tested" lines now cover a hand-over for 2 repos and a status comment sent to a real ticket.
+
 ## [0.4.58] — 2026-12-27
 
 ### Fixed

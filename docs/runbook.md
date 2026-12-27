@@ -109,7 +109,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 - **Expect:** a ticket whose status and last comment say where the work is.
 - **Check:** `acli jira workitem view PROJ-1 --fields status,comment --json | python3 "<ops>/adf2md.py"` (live read)
 - **If it fails:** the status is refused: use a name from call 4. The agent asks, or lists as unanswered, something the pack should hold: add the answer to the ticket, not only to the chat. The agent changed more than the scope: keep the ticket open and ask the user.
-- **Tested:** 2026-12-27, both calls of step 1 on a filled Story, on the empty template and on one real Task (5, 5, 5, 5), and `transition --help`. One hand-over of a real Bug to a coding agent, for one of its 2 repos: a local commit with a test per criterion, and 10 questions the pack did not answer. **Not run:** transitions and comments.
+- **Tested:** 2026-12-27, both calls of step 1 on a filled Story, on the empty template and on one real Task (5, 5, 5, 5), and `transition --help`. One real Bug handed to a coding agent, one slice per repo for 2 repos: a pull request with a test per criterion for each, 10 questions the first pack did not answer, and the status comment sent after the yes and read back. **Not run:** transitions.
 
 ## R5. Check a change against the ticket
 - **Before you start:** the change (branch, PR or build) and the ticket key.

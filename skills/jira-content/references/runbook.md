@@ -56,4 +56,4 @@ The scripts here pass everything to `atlassian-kit:ops`, whose Runbook explains 
 - **Expect:** call 1 gives `{"type": "doc", ...}`.
 - **Check:** open the ticket: headings and lists show as formatting, not as `##`.
 - **If it fails:** the comment shows raw JSON or `##`: the Markdown file was sent instead of the converted one. To change a comment use `comment update` with `--body-adf`, not `--body-file`.
-- **Tested:** 2026-12-26, call 1, and the flags in both `--help` pages. **Not run:** the comment.
+- **Tested:** 2026-12-27, both calls with a status update on a real ticket, read back with `adf2md.py`. **Not run:** `comment update`.
