@@ -13,7 +13,7 @@ This file starts at `0.1.18` — releases before that predate the changelog. See
 ### Added
 
 - `docs/playbook.md` and `docs/runbook.md`: flows that cross skills, by stage of the development lifecycle. They cover a readiness check, a context pack for a ticket, a spec into tickets, the hand-over to a coding agent, a change checked against its acceptance criteria, backlog triage, and measuring before and after. The playbook says which ideas of Atlassian's AI SDLC playbook the kit uses, adapts or leaves out, and lists proposals apart from what works today.
-- One pointer line to `docs/playbook.md` in the `ops`, `jira-content` and `confluence-content` `SKILL.md`, one row in each of their playbooks, and a section in `README.md`.
+- The `ops`, `jira-content` and `confluence-content` `SKILL.md` tell the agent to read `docs/playbook.md` first for such a job, and `jira-content` triggers on it. In test sessions a plain pointer was skipped; this wording was followed. Each of the 3 playbooks has a row for it, and `README.md` a section.
 
 ### Fixed
 
