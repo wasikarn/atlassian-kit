@@ -22,6 +22,8 @@ echo x > docs/runbook.md; want 1 "an uncommitted docs change needs a bump" HEAD
 echo x > skills/a/new.md; want 1 "a new file needs a bump" HEAD
 echo x > docs/runbook.md; echo '{"version": "0.1.1"}' > .claude-plugin/plugin.json; want 0 "a bump is enough" HEAD
 echo x > skills/a/test_a.py; echo x > docs/agents/notes.md; want 0 "tests and repo notes need none" HEAD
+echo x > docs/runbook.md; echo '{"version": "0.0.9"}' > .claude-plugin/plugin.json; want 1 "a lower version is no bump" HEAD
+echo '{"version": "0.1.0", "x": 1}' > .claude-plugin/plugin.json; want 1 "a manifest change needs a bump" HEAD
 want 1 "a mistyped base" origin/nope
 want 0 "the zero base of a new branch" 0000000000000000000000000000000000000000
 [ "$fail" = 0 ] && echo "version check tests passed"

@@ -131,7 +131,7 @@ Flags → `references/REFERENCE-detail.md` § edit.
 acli jira workitem transition --key "K-1,K-2" --status Done
 acli jira workitem transition --jql "project = TEAM" --status "In Progress"
 ```
-Flags → `references/REFERENCE-detail.md` § transition. Status names must match the workflow exactly. **No acli-native read-only way to list valid transitions** — `--list` was removed (still gone in `1.3.40-stable`, re-checked 2026-11-12). See `SKILL.md` § "When acli can't" for the MCP fallback (`listJiraIssueTransitions` (v1: `getTransitionsForJiraIssue`)); otherwise an invalid target status fails loud per-item at fire time (it doesn't silently skip unless you pass `--ignore-errors`).
+Flags → `references/REFERENCE-detail.md` § transition. Status names must match the workflow exactly. **No acli-native read-only way to list valid transitions** — `--list` was removed (still gone in `1.3.40-stable`, re-checked 2026-11-12). Use `acli-rest-get.py transitions KEY` (`SKILL.md` § "When acli can't"); otherwise an invalid target status fails loud per-item at fire time (it doesn't silently skip unless you pass `--ignore-errors`).
 
 ### assign
 ```bash

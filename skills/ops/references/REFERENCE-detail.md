@@ -27,7 +27,7 @@ Loaded on demand. Core command tables + format overview live in
 
 ### transition
 
-`-k/--key`, `--jql`, `--filter`, `-s/--status`, `--ignore-errors`, `-y/--yes`, `--json`. No `--list` — removed in current acli (still gone in `1.3.40-stable`, 2026-11-12); see `../SKILL.md` § "When acli can't" for read-only transition discovery via MCP.
+`-k/--key`, `--jql`, `--filter`, `-s/--status`, `--ignore-errors`, `-y/--yes`, `--json`. No `--list` — removed in current acli (still gone in `1.3.40-stable`, 2026-11-12); list the valid ones with `acli-rest-get.py transitions KEY` (`../SKILL.md` § "When acli can't").
 
 ### assign
 

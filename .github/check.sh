@@ -14,7 +14,8 @@ for f in skills/*/scripts/*.sh .github/*.sh; do bash -n "$f"; done
 # Claude Code cuts a skill's description + when_to_use at 1,536 characters in the skill listing
 python3 - skills/*/SKILL.md <<'EOF'
 import re, sys
-size = {p: sum(map(len, re.findall(r'^(?:description|when_to_use): "?(.*?)"?$', open(p, encoding="utf-8").read().split("\n---")[0], re.M))) for p in sys.argv[1:]}
+field = re.compile(r'^(?:description|when_to_use):(.*?)(?=^\S|\Z)', re.M | re.S)  # up to the next key, so a folded value counts whole
+size = {p: sum(len(" ".join(v.split()).strip('"')) for v in field.findall(open(p, encoding="utf-8").read().split("\n---")[0])) for p in sys.argv[1:]}
 sys.exit("\n".join(f"FAIL: {p}: listing text is {n} characters, over 1536" for p, n in size.items() if not 0 < n <= 1536) or 0)
 EOF
 

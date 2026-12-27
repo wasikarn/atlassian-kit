@@ -75,7 +75,7 @@ def inline(nodes):
             out.append(attrs.get("text") or attrs.get("shortName") or "")
         elif ty == "status":
             out.append(n.get("attrs", {}).get("text", ""))
-        elif ty == "inlineCard":
+        elif ty in ("inlineCard", "blockCard", "embedCard"):
             url = n.get("attrs", {}).get("url", "")
             out.append(f"<{url}>" if url else "")
         elif ty == "date":
@@ -83,6 +83,10 @@ def inline(nodes):
             out.append(f"[date:{ts}]" if ts else "")
         elif ty == "mediaInline":
             out.append("_[attachment]_")
+        elif ty == "media":
+            out.append("_[attachment]_ ")
+        elif ty == "listItem":  # only inside a table cell; render_block handles the other lists
+            out.append(" ".join(inline([c]).strip() for c in n.get("content", [])) + " ")
         else:
             out.append(inline(n.get("content", [])))
     return "".join(out)
@@ -145,7 +149,7 @@ def render_block(node, indent=0):
     if ty == "table":
         return render_table(node)
     if ty in ("mediaSingle", "mediaGroup", "media"):
-        return "_[attachment]_"
+        return " ".join(inline([node]).split()) or "_[attachment]_"
     if ty in ("blockCard", "embedCard"):
         url = node.get("attrs", {}).get("url", "")
         return f"<{url}>" if url else ""
@@ -174,10 +178,7 @@ def render_table(node):
 
 
 def inline_cell(cell):
-    # an image or a card has no text of its own, so inline() alone would drop it silently
-    bare = ("mediaSingle", "mediaGroup", "blockCard", "embedCard")
-    return " ".join(render_block(c) if c.get("type") in bare else inline(c.get("content", []))
-                    for c in cell.get("content", []) if isinstance(c, dict)).strip()
+    return " ".join(inline([c]).strip() for c in cell.get("content", []) if isinstance(c, dict)).strip()
 
 
 def render_doc(doc):

@@ -6,7 +6,7 @@
 
 # acli examples — description & body formats
 
-GOOD/BAD reference for the #1 acli pitfall: **Jira uses ADF, `--from-json` is stricter than the flags, and Confluence's content format depends on which command you're using — `acli confluence blog create` wants storage XHTML, but Confluence *page* create/update (MCP-only — acli's `page` command is view-only) accepts `html`/`markdown`/`adf` (v2: `body={"format": ..., "value": ...}`; v1: `contentFormat`).** Each pair shows WHY, not just WHAT.
+GOOD/BAD reference for the #1 acli pitfall: **Jira uses ADF, `--from-json` is stricter than the flags, and Confluence's content format depends on which command you're using — `acli confluence blog create` wants storage XHTML, but Confluence *page* create/update (acli's `page` command is view-only) takes ADF through `acli-rest-write.py`, or `html`/`markdown`/`adf` through the MCP (v2: `body={"format": ..., "value": ...}`; v1: `contentFormat`).** Each pair shows WHY, not just WHAT.
 
 Files here:
 
