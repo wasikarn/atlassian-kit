@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.58] — 2026-12-27
+
+### Fixed
+
+- `docs/runbook.md`, after R4 handed a real Bug to a coding agent: name the newest base commit from the remote; settle each "if" in the fix guidance first; one slice per repo; ask for a test per criterion and for the questions the pack did not answer. R5 runs the new tests on the base commit too. `docs/playbook.md` lists the open "if" as a sign that a ticket is not ready.
+
 ## [0.4.57] — 2026-12-27
 
 ### Fixed

@@ -47,7 +47,7 @@ No flow in use yet: start with R3, then R2 on one of its tickets. The kit suppor
 - No template placeholder is left, and no `ไม่ทราบ` stands in its scope, behavior or criteria.
 - The scope is bounded: a Task or Sub-task names files or modules, a Story lists what is in and out, a Bug pairs each Actual item with an Expected item.
 - Every ticket it "is blocked by" is done.
-- No decision is open: the Story section for PO decisions is absent or answered, and no `คำถาม/ติดขัด` comment waits for a reply.
+- No decision is open: the Story section for PO decisions is absent or answered, no `คำถาม/ติดขัด` comment waits for a reply, and no fix step hangs on an unanswered "if".
 
 **Send it back to a person** when a sign above fails, when the ticket and its spec disagree, or when it is an Epic. An Epic has Success Criteria, not acceptance criteria: hand over its children.
 

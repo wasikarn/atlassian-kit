@@ -93,22 +93,23 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 - **Tested:** 2026-12-27, call 1 on the rendered spec template (2 requirements), Epic, Story and Sub-task cards with `-P`, `--help` of `link create` and `link list`. **Not run:** searches and writes.
 
 ## R4. Hand a ticket to a coding agent
-- **Before you start:** a fresh pack (R2). The repo and branch the work belongs to.
+- **Before you start:** a fresh pack (R2). The repo the work belongs to, and the newest commit of its base branch read from the remote: `git -C <repo> ls-remote origin <branch>`. A local clone can be behind.
 
 1. Check the signs in Playbook § 3 on the ticket. Two calls help:
    - `grep -nE 'ไม่ทราบ|<[^>]+>|\[[^]]+\]([^(]|$)' "<work>/1-ticket.md"` lists unknowns and placeholders. Read each hit: a link in `<...>`, `_[attachment]_` or a title tag in brackets is not a gap.
    - `grep -cE '^[#* ]*AC[0-9]+' "<work>/1-ticket.md"` and `for w in กำหนดให้ เมื่อ ผลลัพธ์; do grep -cE "^[-#* ]*$w" "<work>/1-ticket.md"; done` print 4 equal numbers. The first pattern leaves out `-`, because a Tests list can start its lines with "- AC1".
+   - Neither call sees a condition in the fix guidance, such as "remove it if nobody uses it". Read that section and answer each condition first, or tell the agent which choice to make.
 2. Not ready: list the gaps for the user. Fix the text with `jira-content` R4, or ask on the ticket with a blocker comment (`jira-content` R5). Then build the pack again.
-3. Several independent slices: create Sub-tasks (`jira-content` R2 and R3, with `-P`) and hand over one at a time.
+3. Several independent slices: create Sub-tasks (`jira-content` R2 and R3, with `-P`) and hand over one at a time. A ticket that covers several repos is one slice per repo, and it stays open until the last one is done.
 4. Status names: `python3 "<ops>/acli-rest-get.py" transitions PROJ-1` (live read). After the yes: `acli jira workitem transition --key PROJ-1 --status "<name>" --yes` (live write)
-5. Give the coding agent the full path of `pack.md`, the repo and branch, and the acceptance criteria as its definition of done. An agent on another machine needs the file itself.
-6. When it reports back, send one comment with `jira-content` R5: a status update with the change (branch or PR) and the next step, or a blocker that names who must answer.
+5. Give the coding agent the full path of `pack.md`, the repo, the base commit, what it may not do (push, open a PR, write to Jira, call a live system), and the acceptance criteria as its definition of done. Ask it to return one test per criterion, and each question the pack did not answer with the choice it made. An agent on another machine needs the file itself.
+6. When it reports back, check the change with R5. Then send one comment with `jira-content` R5: a status update with the change (branch or PR) and the next step, or a blocker that names who must answer.
 7. A decision made on the way gets a decision record. If it changes scope or criteria, also edit the description (`jira-content` R4), so that R5 checks the current text.
 
 - **Expect:** a ticket whose status and last comment say where the work is.
 - **Check:** `acli jira workitem view PROJ-1 --fields status,comment --json | python3 "<ops>/adf2md.py"` (live read)
-- **If it fails:** the status is refused: use a name from call 4. The agent asks what the pack should answer: add the answer to the ticket, not only to the chat. The agent changed more than the scope: keep the ticket open and ask the user.
-- **Tested:** 2026-12-27, both calls of step 1 on a filled Story, on the empty template and on one real Task (5, 5, 5, 5), and `transition --help`. **Not run:** transitions, comments and a hand-over.
+- **If it fails:** the status is refused: use a name from call 4. The agent asks, or lists as unanswered, something the pack should hold: add the answer to the ticket, not only to the chat. The agent changed more than the scope: keep the ticket open and ask the user.
+- **Tested:** 2026-12-27, both calls of step 1 on a filled Story, on the empty template and on one real Task (5, 5, 5, 5), and `transition --help`. One hand-over of a real Bug to a coding agent, for one of its 2 repos: a local commit with a test per criterion, and 10 questions the pack did not answer. **Not run:** transitions and comments.
 
 ## R5. Check a change against the ticket
 - **Before you start:** the change (branch, PR or build) and the ticket key.
@@ -116,7 +117,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
 1. Read the ticket again (R2, call 1). The criteria may have changed since the pack.
 2. List the criteria: `grep -E '^[#* ]*AC[0-9]+' "<work>/1-ticket.md"`
 3. Let a code review tool, where installed, read the diff with the pack as the intent. It judges the code; this flow judges the criteria.
-4. Write one row per criterion: evidence, then verdict. Evidence is a named test and its result, or what someone saw on the screen. "The code looks right" is not evidence.
+4. Write one row per criterion: evidence, then verdict. Evidence is a named test and its result, or what someone saw on the screen. "The code looks right" is not evidence. Run the tests yourself. For a Bug, also run the new tests on the base commit: the test of the fix must fail there, and the regression tests must pass.
 5. Draft the QA verification comment with the ticket's own AC numbers. After the yes, send it with `jira-content` R5.
 
 - **Expect:** each criterion has a pass or fail with what was seen.
@@ -125,7 +126,7 @@ One yes covers the cards shown in full in that message and nothing else. A chang
   - A criterion has no evidence: it neither passed nor failed. Get the evidence, or send a status update that names it instead of the QA comment.
   - The ticket has no criteria: stop and ask for them (`jira-content` R4). For an Epic, check its children; the PO judges its Success Criteria.
   - A criterion fails: leave the ticket open and name the next step. A problem outside the criteria is a new Bug, with the user's yes.
-- **Tested:** 2026-12-27, call 2 on one real Task (5 criteria), the other `grep` and the comment conversion on made-up text. **Not run:** a review and the comment.
+- **Tested:** 2026-12-27, call 2 on one real Task (5 criteria) and one real Bug (3), steps 1, 2 and 4 on a real change for that Bug, the other `grep` and the comment conversion on made-up text. **Not run:** a review tool and the comment.
 
 ## R6. Triage and clean the backlog
 - **Before you start:** R1. The user names the slice (project, type or age) and the status that means "will not do".
