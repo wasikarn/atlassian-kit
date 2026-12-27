@@ -23,13 +23,15 @@ Top MCP Servers:
 
 ### MCP Servers to Activate
 - [ ] _None required._ This repo works through the `acli` CLI plus the REST helper scripts in
-      `skills/ops/scripts/`, not MCP. The official Atlassian MCP plugin is a fallback for the
-      page-create/page-update gaps only — activate it only if a skill step routes you there.
+      `skills/ops/scripts/`, not MCP. The official Atlassian MCP plugin is an optional fallback for the
+      gaps listed in `skills/ops/SKILL.md` § "When acli can't"; pages are written by the REST scripts.
 
 ### Skills to Know About
 - `/atlassian-kit:ops` — the mechanical driver for the `acli` CLI (search, view, edit, transition, bulk JQL, auth, ADF↔markdown). Mechanical/query/bulk work only.
 - `/atlassian-kit:jira-content` — author template-shaped Jira content (Bug/Story/Task/Epic/Sub-task, templated comments). Used before any create/edit of ticket *content*.
 - `/atlassian-kit:confluence-content` — Confluence Spec/PRD pages against the team template. Page create/update goes through the REST write scripts (plan/apply confirm flow).
+- `/atlassian-kit:setup`: first-time credentials setup and health check.
+- `docs/playbook.md`: which skills to use, in what order, for a job that crosses Jira and Confluence or covers an SDLC stage.
 - `/siang:*` — Thai text skills (humanize, technical-writing, thai-pua-repair) used when drafting Thai docs or repairing garbled Thai PDF text.
 
 ## Team Tips

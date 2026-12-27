@@ -12,6 +12,8 @@ owns Confluence only. Jira issue content is `atlassian-kit:jira-content`'s job.
 
 Which skill fits and what to pair it with: `references/playbook.md`. The calls, checks and fallbacks: `references/runbook.md`.
 Open the section you need.
+A job that crosses Jira and Confluence, or covers a stage of the development lifecycle (spec to tickets, hand a ticket to a coding agent,
+check a change, triage, measure): `../../docs/playbook.md`.
 
 `${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. When it is empty (Codex sets no such variable), put that folder's real absolute path in its place, with symlinks resolved first (`dirname "$(realpath <path-to-this-SKILL.md>)"`), in every command here and in the files this skill links to; resolve relative links such as `../../templates/` and `../ops/scripts/` from that real path too, never from the symlink.
 

@@ -15,7 +15,7 @@ Which skill fits and what to pair it with: `references/playbook.md`. The calls, 
 
 - Install acli from the official Atlassian download (macOS: Homebrew is optional; use the official installer if it is missing).
 - Install Python 3 (`python3` on macOS; `py` or `python` on Windows; use that launcher wherever a command below says `python3`).
-- Install the official Atlassian plugin from the Claude marketplace. The Atlassian MCP fallback and the `confluence-content` page create/update need it.
+- Optional: install the official Atlassian plugin from the Claude marketplace for the Atlassian MCP fallback. Page create and update work without it.
 - Enable this plugin: `claude plugin enable atlassian-kit@atlassian-kit`, then restart. A plugin that is installed but disabled loads no skills.
 
 ## 2. Create an API token (done by you, in the browser)

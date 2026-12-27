@@ -9,6 +9,7 @@ Decides whether a page needs the spec template, and which write path is safe for
 | Write a spec or PRD page, or change the text of an existing page | this skill, from Runbook R1 |
 | Read a page only; blog posts, spaces, page delete | `atlassian-kit:ops` |
 | A Jira ticket or its comments | `atlassian-kit:jira-content` |
+| Crosses Jira and Confluence, or covers a lifecycle stage: spec to tickets, hand-over to a coding agent, check a change, triage, measure | [`../../../docs/playbook.md`](../../../docs/playbook.md) |
 | A spec that lives in the repo as a file | `/mattpocock-skills:to-spec`, typed by the owner, or the **technical-writing** skill, where installed |
 
 ## 2. Choose the approach

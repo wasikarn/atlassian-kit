@@ -10,6 +10,7 @@ Decides which template a Jira request needs, and which backend sends it. `../SKI
 | Status update, QA verification, blocker or decision record on a ticket | this skill, R5 |
 | One plain sentence as a comment; status change, link, search, bulk edit | `atlassian-kit:ops` |
 | A spec or PRD page | `atlassian-kit:confluence-content` |
+| Crosses Jira and Confluence, or covers a lifecycle stage: spec to tickets, hand-over to a coding agent, check a change, triage, measure | [`../../../docs/playbook.md`](../../../docs/playbook.md) |
 | Another skill says "publish this to the tracker" | this skill first, to reshape the content |
 | Break a plan into tickets for a non-Jira tracker | `/mattpocock-skills:to-tickets`, typed by the owner, where installed |
 

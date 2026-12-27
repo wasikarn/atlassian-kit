@@ -10,6 +10,7 @@ Decides which backend and which script does a Jira or Confluence job. `../SKILL.
 | The text of a Bug, Story, Task, Epic or Sub-task, or a templated comment | `atlassian-kit:jira-content`; it calls these scripts |
 | The text of a Confluence spec or PRD page | `atlassian-kit:confluence-content` |
 | Credentials missing, a token expired, a new machine | `atlassian-kit:setup` |
+| Crosses Jira and Confluence, or covers a lifecycle stage: spec to tickets, hand-over to a coding agent, check a change, triage, measure | [`../../../docs/playbook.md`](../../../docs/playbook.md) |
 | A tracker that is not Atlassian | not this plugin |
 
 ## 2. Choose the approach

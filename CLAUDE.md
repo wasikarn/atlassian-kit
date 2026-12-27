@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Map only. What the plugin is, install, and versioning: `README.md`. The acli command reference
-loads with the `acli` skill when invoked; do not import it here.
+loads with the `ops` skill when invoked; do not import it here.
 
 ## Commands
 
@@ -27,6 +27,7 @@ python3 skills/ops/scripts/md2adf.py somefile.md | python3 skills/ops/scripts/ad
 - `agents/jira-expert.md`, `agents/confluence-expert.md` — preview-then-stop subagents: they hold
   no MCP tools and never fire a mutating acli command; they return the exact command for the main
   thread to run. Each defers the other product's work to its sibling.
+- `docs/playbook.md`, `docs/runbook.md`: flows that cross skills, by SDLC stage; they cite the skill runbooks by R-number, so renumbering a skill runbook means checking them.
 - No hooks: the `acli-guard` PreToolUse hook was removed in 0.4.38 (owner decision). The agents'
   preview-then-stop rule is instruction-only.
 - `templates/acceptance-criteria.md` — the one rule both content skills share; referenced, never

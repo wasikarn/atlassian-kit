@@ -8,6 +8,19 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.54] — 2026-12-27
+
+### Added
+
+- `docs/playbook.md` and `docs/runbook.md`: flows that cross skills, by stage of the development lifecycle. They cover a readiness check, a context pack for a ticket, a spec into tickets, the hand-over to a coding agent, a change checked against its acceptance criteria, backlog triage, and measuring before and after. The playbook says which ideas of Atlassian's AI SDLC playbook the kit uses, adapts or leaves out, and lists proposals apart from what works today.
+- One pointer line to `docs/playbook.md` in the `ops`, `jira-content` and `confluence-content` `SKILL.md`, one row in each of their playbooks, and a section in `README.md`.
+
+### Fixed
+
+- `README.md`, `CLAUDE.md` and both agents call the mechanical skill by its name, `ops`, and `README.md` lists all four skills.
+- `README.md`, `ONBOARDING.md`, `setup/SKILL.md` and `ops/REFERENCE.md` no longer say that page writes need the Atlassian MCP; `REFERENCE.md` names `issue-set` for a parent change.
+- `agents/jira-expert.md`: it reads transitions, account ids and issue types with `acli-rest-get.py`, sets create fields with `-a`, and no longer says that live writes wait on site permissions.
+
 ## [0.4.53] — 2026-12-26
 
 ### Fixed

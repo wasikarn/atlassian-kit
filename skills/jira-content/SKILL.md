@@ -9,6 +9,7 @@ when_to_use: "Trigger on ANY intent to create/file/open/log/report/raise a bug, 
 Create or edit the **content** of a Jira Bug/Story/Task/Epic/Sub-task, or a templated comment — against the team's canonical templates. Defaults to the **PROJ board** when the user doesn't name a project; works on any project / Atlassian site. Jira only — Confluence pages/specs are `atlassian-kit:confluence-content`'s job.
 
 Which skill fits and what to pair it with: `references/playbook.md`. The calls, checks and fallbacks: `references/runbook.md`. Open the section you need.
+A job that crosses Jira and Confluence, or covers a stage of the development lifecycle (spec to tickets, hand a ticket to a coding agent, check a change, triage, measure): `../../docs/playbook.md`.
 
 **Backend: acli-first with Atlassian MCP fallback** — `atlassian-kit:ops` is the mechanical tool this skill drives. This skill owns *what goes in the body*. Templates in `${CLAUDE_SKILL_DIR}/templates/` — see [`templates/README.md`](templates/README.md) for the index.
 
