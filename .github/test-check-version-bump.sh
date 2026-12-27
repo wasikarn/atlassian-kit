@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for check-version-bump.sh in a throwaway repo. Run: .github/test-check-version-bump.sh
 set -euo pipefail
+unset $(git rev-parse --local-env-vars)  # inside a git hook these point at the caller's repo
 script="$(cd "$(dirname "$0")" && pwd)/check-version-bump.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
