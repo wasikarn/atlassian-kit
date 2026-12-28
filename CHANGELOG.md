@@ -8,6 +8,14 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.61] — 2026-12-28
+
+### Fixed
+
+- `docs/runbook.md` R2: a long link with `'` or `(` near its start is shortened too.
+- `adf2md.py`: the title of an expand inside a table cell is shown instead of dropped.
+- CI compares a feature branch with the default branch, so a second push after a version bump no longer fails; the version check has a test for a branch behind its base.
+
 ## [0.4.60] — 2026-12-27
 
 ### Fixed

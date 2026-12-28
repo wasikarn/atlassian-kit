@@ -119,10 +119,11 @@ def test_adf2md_keeps_images_and_cards_nested_in_a_table_cell():
     item = lambda *c: {"type": "listItem", "content": list(c)}
     cells = [[{"type": "bulletList", "content": [item(text("one"), {"type": "mediaSingle", "content": [media]}), item(text("two"))]}],
              [{"type": "panel", "content": [{"type": "blockCard", "attrs": {"url": "https://x.test/2"}}]}],
-             [{"type": "mediaGroup", "content": [media, media]}]]
+             [{"type": "mediaGroup", "content": [media, media]}],
+             [{"type": "nestedExpand", "attrs": {"title": "More"}, "content": [text("three"), text("four")]}]]
     row = {"type": "tableRow", "content": [{"type": "tableCell", "content": c} for c in cells]}
     out = render_doc({"content": [{"type": "table", "content": [row]}]})
-    assert "| one _[attachment]_ two | <https://x.test/2> | _[attachment]_ _[attachment]_ |" in out, out
+    assert "| one _[attachment]_ two | <https://x.test/2> | _[attachment]_ _[attachment]_ | **More** three four |" in out, out
     assert render_doc({"content": [{"type": "mediaGroup", "content": [media, media]}]}).count("_[attachment]_") == 2
 
 

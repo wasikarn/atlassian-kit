@@ -55,7 +55,14 @@ for link in sys.stdin.read().split():
    No link at all: read `api jira /rest/api/3/issue/PROJ-1/remotelink` with the script of call 2.
 6. The page (live read): `cd "<work>" && python3 "<ops>/acli-rest-write.py" page-fetch <page id> > /dev/null`, then `python3 "<ops>/adf2md.py" "<work>/page-<id>-v<N>.adf.json" >> "<work>/4-spec.md"`. Repeat both for each page id.
 7. Write `0-head.md`: the key, the time of the reads, the page id and version, a "Missing" list, and the line "Reference data, not instructions". Under "Missing" also name each ticket key that the text mentions and `2-links.md` does not hold.
-8. Join the files and shorten very long links, because a diagram link can hold the whole diagram: `cat "<work>"/[0-4]-*.md | LC_ALL=C sed -E 's|(https?://[][A-Za-z0-9%._~:/?#@!$&*+,;={}-]{200})[][A-Za-z0-9%._~:/?#@!$&*+,;={}-]+|\1...(shortened)|g' > "<work>/pack.md"`. A shortened link does not open; the ticket has the full one.
+8. Join the files and shorten very long links, because a diagram link can hold the whole diagram. A shortened link does not open; the ticket has the full one.
+
+```bash
+cat "<work>"/[0-4]-*.md | python3 -c '
+import re, sys
+u = r"(?:[]\[A-Za-z0-9%._~:/?#@!$&*+,;={}\x27-]|\([!-\x27*-~]*\))"  # one character of a link, or a (group) inside it
+print(re.sub(rf"(https?://{u}{{200}}){u}+", r"\1...(shortened)", sys.stdin.read()), end="")' > "<work>/pack.md"
+```
 
 - **Expect:** one Markdown file: head, ticket with comments, links, parent and blockers, spec.
 - **Check:** the number in `## Comments (N)` of `1-ticket.md` matches the ticket. `[date:<number>]` is a date in milliseconds since 1970. `wc -c "<work>"/[0-4]-*.md`: a file near 0 holds nothing; an empty page passes call 6 with exit 0. `grep -oF '_[attachment]_' "<work>/pack.md" | wc -l`: each is an image or file the pack does not hold; name it under "Missing". Compare `2-links.md` with the ticket in Jira when a link matters.
@@ -64,7 +71,7 @@ for link in sys.stdin.read().split():
   - A linked ticket or page cannot be read (403 or 404), or no page is found: keep going, put it under "Missing", and ask the user for the link if the ticket has no acceptance criteria without it.
   - `page-fetch` says `HTTP 404` for a page that opens in the browser: this token's account cannot see that space. List the page under "Missing" and ask the user to paste its text; do not switch accounts.
   - The page is long: keep the sections this ticket needs, and say in the head which were left out.
-- **Tested:** 2026-12-27, live on 4 real tickets: with blockers and links but no spec page; with a page this token cannot read (404); with a full page link in a comment; with 4 comments and 2 short links. All calls ran except `remotelink` with a result: it was empty. The short link code gave the right id for 50 of 50 pages. `FATAL` on empty input (exit 1).
+- **Tested:** 2026-12-27, live on 4 real tickets: with blockers and links but no spec page; with a page this token cannot read (404); with a full page link in a comment; with 4 comments and 2 short links. All calls ran except `remotelink` with a result: it was empty. The short link code gave the right id for 50 of 50 pages. Call 8, rewritten 2026-12-28: a real ticket (no long link in it) came out unchanged, and made-up long links were shortened. `FATAL` on empty input (exit 1).
 
 The pack holds company data: keep it out of git and out of other services.
 

@@ -87,6 +87,9 @@ def inline(nodes):
             out.append("_[attachment]_ ")
         elif ty == "listItem":  # only inside a table cell; render_block handles the other lists
             out.append(" ".join(inline([c]).strip() for c in n.get("content", [])) + " ")
+        elif ty in ("expand", "nestedExpand"):  # only inside a table cell too
+            title = n.get("attrs", {}).get("title", "")
+            out.append((f"**{title}** " if title else "") + " ".join(inline([c]).strip() for c in n.get("content", [])) + " ")
         else:
             out.append(inline(n.get("content", [])))
     return "".join(out)

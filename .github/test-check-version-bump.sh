@@ -26,4 +26,6 @@ echo x > docs/runbook.md; echo '{"version": "0.0.9"}' > .claude-plugin/plugin.js
 echo '{"version": "0.1.0", "x": 1}' > .claude-plugin/plugin.json; want 1 "a manifest change needs a bump" HEAD
 want 1 "a mistyped base" origin/nope
 want 0 "the zero base of a new branch" 0000000000000000000000000000000000000000
+git checkout -qb base && echo x > docs/runbook.md && git -c user.name=t -c user.email=t@example.com commit -qam t --no-verify && git checkout -q -
+want 0 "a branch behind its base did not change what the base added" base
 [ "$fail" = 0 ] && echo "version check tests passed"
