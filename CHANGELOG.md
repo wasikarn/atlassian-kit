@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.63] — 2026-12-29
+
+### Changed
+
+- Jira v3 index refreshed from Atlassian's spec: 632 operations, 2 new (agent sessions) and 22 changed. Create, bulk create, assign, delete and transition now take `notifyUsers`; the audit records and default workflow editor reads are deprecated; the priority scheme and notification scheme operations that were experimental no longer are.
+
 ## [0.4.62] — 2026-12-29
 
 ### Added

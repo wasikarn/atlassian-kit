@@ -32,7 +32,7 @@ def refuses(name, flags, needle):
 
 # --- the pinned index ------------------------------------------------------------------------------------------
 idx = spec.load_index()["ops"]
-check("index has 630 operations", len(idx) == 630)
+check("index has 632 operations", len(idx) == 632)
 tiers = {t: sum(1 for o in idx.values() if o["tier"] == t) for t in ("read", "write", "destructive")}
 check("tiers cover every operation", sum(tiers.values()) == len(idx))
 check("every GET is read and nothing else is", all((o["method"] == "GET") == (o["tier"] == "read") for o in idx.values()))
