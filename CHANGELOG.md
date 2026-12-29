@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.64] — 2026-12-29
+
+### Fixed
+
+- `gen_spec_index.py`: an `--out` file that is not an operation index is refused with `FATAL` and kept, instead of a `KeyError` traceback.
+
 ## [0.4.63] — 2026-12-29
 
 ### Changed

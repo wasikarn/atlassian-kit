@@ -122,6 +122,11 @@ with tempfile.TemporaryDirectory() as d:
     fetched = Path(d, "fetched.json")
     code, so, _ = cli(["confluence-v1", "--out", str(fetched)], fetch=fake_fetch(spec_v1))
     check("main: no --file fetches the spec from its published URL", code == 0 and SEEN == [(V1.url, 120)] and fetched.exists())
+    for bad in ('{"a": 1}', "[1]", "not json"):
+        other = Path(d, "other.json")
+        other.write_text(bad)
+        code, _, se = cli(["jira", "--file", str(sp), "--out", str(other)])
+        check(f"main: a file that is not an index is refused and kept: {bad}", code == 1 and "FATAL" in se and other.read_text() == bad)
     nested = Path(d, "deep", "dir", "idx.json")
     code, _, _ = cli(["confluence-v2", "--file", str(sp), "--out", str(nested)])
     check("main: the output directory is created", code == 0 and nested.exists())

@@ -149,7 +149,11 @@ def main(argv, fetch=None):
             return 0
         print(f"FATAL: {out} differs from the spec", file=sys.stderr)
         return 1
-    old = json.loads(out.read_text())["ops"] if out.exists() else {}
+    try:
+        old = json.loads(out.read_text())["ops"] if out.exists() else {}
+    except (ValueError, KeyError, TypeError):
+        print(f"FATAL: {out} exists and is not an operation index; nothing written", file=sys.stderr)
+        return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
     new = index["ops"]
