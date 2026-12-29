@@ -1,5 +1,4 @@
 # Fails when an operation index in skills/ops/data no longer matches Atlassian's published spec.
-# To fix: run gen_spec_index.py for the index named in the log, review the diff, bump the version.
 name: spec-index
 
 on:
@@ -18,5 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           fail=0
-          for s in jira confluence-v2 confluence-v1; do python3 skills/ops/scripts/gen_spec_index.py "$s" --check || fail=1; done
+          for s in jira confluence-v2 confluence-v1; do
+            out=$(python3 skills/ops/scripts/gen_spec_index.py "$s" --check 2>&1) && { echo "$s: $out"; continue; }
+            fail=1
+            echo "$out"
+            case "$out" in
+              *"differs from the spec"*) echo "::error title=$s index is out of date::The code is not broken: Atlassian changed its API spec (${out##*spec: }). Run: python3 skills/ops/scripts/gen_spec_index.py $s, review the diff, bump the version, add a CHANGELOG entry." ;;
+              *) echo "::error title=$s check could not run::The spec could not be fetched or read, so the index was not compared. Re-run the job; if it fails again, read the log above." ;;
+            esac
+          done
           exit $fail

@@ -348,7 +348,8 @@ def test_jira_ops_with_no_match_says_zero():
 def test_jira_ops_caps_the_listing_but_reports_the_total():
     code, out, _, _ = run_main(["jira-ops"], standard_routes())
     data = json.loads(out)
-    assert code == 0 and data["matches"] == 632 and len(data["shown"]) == 40
+    index = Path(__file__).resolve().parent.parent / "data" / "jira-v3-index.json"
+    assert code == 0 and data["matches"] == len(json.loads(index.read_text())["ops"]) and len(data["shown"]) == 40
 
 
 # --- error reporting ---------------------------------------------------------

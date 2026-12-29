@@ -8,6 +8,13 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.67] — 2026-12-29
+
+### Changed
+
+- The operation counts are gone from `SKILL.md` and the tests, so an index refresh no longer needs them edited by hand.
+- A red `spec-index` job says on its page whether an index is out of date (with the command that refreshes it) or the check itself could not run.
+
 ## [0.4.66] — 2026-12-29
 
 ### Changed
