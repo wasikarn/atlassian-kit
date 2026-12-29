@@ -315,7 +315,7 @@ check("registry: three operation names are registered", all(n in OPERATIONS for 
 check("registry: v1 carries its own read base and token key", OPERATIONS["confluence-v1-call"]["read_api"] == "/wiki/rest/api"
       and OPERATIONS["confluence-v1-call"]["read_token_key"] == "ACLI_REST_WRITE_CONFLUENCE_V1_TOKEN"
       and "read_api" not in OPERATIONS["confluence-call"])
-check("indexes: every id is unique inside each index and v1/v2 are separate sets", len(v2idx) == 252 and len(v1idx) == 127)
+check("indexes: every id is unique inside each index and v1/v2 are separate sets", len(v2idx) == 260 and len(v1idx) == 127)
 
 if FAILS:
     print(f"{len(FAILS)} check(s) failed")

@@ -17,13 +17,13 @@ from types import SimpleNamespace
 DATA = pathlib.Path(__file__).resolve().parent.parent / "data"
 SCHEMA_VERSION = 1
 METHODS = ("get", "post", "put", "patch", "delete")
-CONFLUENCE = "https://dac-static.atlassian.com/cloud/confluence/"
+CONFLUENCE = "https://developer.atlassian.com/cloud/confluence/"
 
 # Tiers: read = GET; write = other methods; destructive = needs --allow-destructive on top of plan + confirm.
 # prefix: v1 paths start with /wiki/rest/api; the index keeps them relative to that base (the engine adds it back).
 SPECS = {
     "jira": SimpleNamespace(
-        url="https://dac-static.atlassian.com/cloud/jira/platform/swagger-v3.v3.json", out="jira-v3-index.json", prefix="",
+        url="https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json", out="jira-v3-index.json", prefix="",
         tags=frozenset({
             "Workflows", "Workflow schemes", "Workflow scheme drafts", "Issue security schemes", "Permission schemes",
             "Issue type schemes", "Issue type screen schemes", "Field schemes", "Issue field configurations",

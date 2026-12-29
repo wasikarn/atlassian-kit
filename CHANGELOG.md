@@ -8,6 +8,16 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.66] — 2026-12-29
+
+### Changed
+
+- Confluence indexes refreshed: v2 has 260 operations (8 new, for slides and database entries); in v1, 12 content restriction operations are now deprecated and `archivePages` is no longer experimental.
+
+### Fixed
+
+- `gen_spec_index.py` reads the specs from `developer.atlassian.com`. The `dac-static.atlassian.com` copy came from a cache almost 2 days old and made a current Jira index look stale.
+
 ## [0.4.65] — 2026-12-29
 
 ### Changed
