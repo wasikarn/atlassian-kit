@@ -8,6 +8,13 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.68] — 2026-12-29
+
+### Changed
+
+- `fields.md` gives the expected direction of `Duplicate` and `Cloners` links, marked as not tested.
+- Workflows use `actions/checkout@v7`; v4 ran on the deprecated Node.js 20.
+
 ## [0.4.67] — 2026-12-29
 
 ### Changed

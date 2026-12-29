@@ -78,7 +78,7 @@ acli jira workitem link create --in BLOCKER --out BLOCKED --type Blocks --yes
 acli jira workitem link create --out KEY-1 --in KEY-2 --type Relates --yes
 ```
 
-`--in` is the ticket that blocks and `--out` is the ticket that is blocked, which is the reverse of what the flag names and acli's own success line ("A Blocks B") suggest. Read back over REST after live creates on 2026-12-25 and 2026-12-29 (acli 1.3.43); an earlier note here had it the other way round. `Relates` reads the same from both sides. `Duplicate` and `Cloners` were not tested: create one, read it back, then do the rest.
+`--in` is the ticket that blocks and `--out` is the ticket that is blocked, which is the reverse of what the flag names and acli's own success line ("A Blocks B") suggest. Read back over REST after live creates on 2026-12-25 and 2026-12-29 (acli 1.3.43); an earlier note here had it the other way round. `Relates` reads the same from both sides. `Duplicate` and `Cloners` were not tested. By the same pattern `--in` is the ticket that duplicates (or clones) and `--out` is the original: create one, read it back, then do the rest.
 
 This is a write, and the link also appears on the other ticket. Show each pair as "A blocks B" or "A relates to B" in the preview and create them only after the user confirms. Then read the links back, which also lists any ticket the text names without a link (exit 1):
 
