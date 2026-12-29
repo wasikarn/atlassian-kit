@@ -1,0 +1,20 @@
+# Fails when an operation index in skills/ops/data no longer matches Atlassian's published spec.
+# To fix: run gen_spec_index.py for the index named in the log, review the diff, bump the version.
+name: spec-index
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # Monday 09:00 Bangkok
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  current:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: for s in jira confluence-v2 confluence-v1; do python3 skills/ops/scripts/gen_spec_index.py "$s" || exit 1; done
+      - run: git diff --stat --exit-code
