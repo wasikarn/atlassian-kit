@@ -31,7 +31,7 @@ The scripts here pass everything to `atlassian-kit:ops`, whose Runbook explains 
 2. `acli jira workitem view <new key> --json | python3 "<skill>/../ops/scripts/adf2md.py"`
 
 - **Expect:** a new key.
-- **Check:** the view matches the card, plus each `-a` field.
+- **Check:** the view matches the card, plus each `-a` field. Tickets named in the text are linked: `../templates/fields.md` § Dependencies.
 - **If it fails:**
   - A field, version or type is refused: quote the error and ask. Do not send without the field.
   - No key came back: search for the summary first (R1); the ticket may exist.

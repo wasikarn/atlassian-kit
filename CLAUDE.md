@@ -37,7 +37,7 @@ check. One command runs every check, and CI runs the same one; commit only after
   Wrappers: `acli-new.sh` (create from Markdown), `acli-set-desc.sh` (replace the whole
   description), `acli-edit.sh` (runs `acli-edit.py`), `acli-assign.sh` (assign by accountId via
   `edit --from-json`), `acli-ls.sh` (runs `acli-ls.py`). The four write wrappers source
-  `_dry-run.sh`, so `--dry-run` works in any position. `adf-node-diff.py` (node counts before a full-body replace),
+  `_dry-run.sh`, so `--dry-run` works in any position. `adf-node-diff.py` (node counts before a full-body replace), `acli-link-check.py` (tickets a description names without an issue link),
   `print-edit-result.py` (prints an `edit --json` result). `skills/jira-content/scripts/`
   holds `acli-edit.sh`, `acli-set-desc.sh` and `md2adf.sh`, thin wrappers that `exec` the acli
   scripts.

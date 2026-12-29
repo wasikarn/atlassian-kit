@@ -21,7 +21,7 @@ bash "${CLAUDE_SKILL_DIR}/../ops/scripts/acli-ls.sh" --jql 'project = KEY AND su
 |---|---|
 | Update the existing ticket | Update flow below |
 | Comment on the existing ticket | [`comments.md`](../skills/jira-content/templates/comments.md) |
-| Create a new ticket and link it | Create, then `acli jira workitem link create --out NEW --in OLD --type Relates --yes` after the user confirms the pair. `Relates` is a link type on PROJ; `link create` itself was verified with `Blocks` ([`fields.md`](../skills/jira-content/templates/fields.md) § Dependencies) |
+| Create a new ticket and link it | Create, then `acli jira workitem link create --out NEW --in OLD --type Relates --yes` after the user confirms the pair. Type and direction: ([`fields.md`](../skills/jira-content/templates/fields.md) § Dependencies) |
 | Create a new ticket, no link | Step 2 |
 
 ## Update flow

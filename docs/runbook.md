@@ -85,13 +85,13 @@ The pack holds company data: keep it out of git and out of other services.
 5. Create the Stories: build every payload with `-P <epic key>` (`jira-content` R2), with the page address in the reference line. Show all cards in full in one message, with the `-a` fields and assignee in words. After the yes, create them one at a time (`jira-content` R3).
 6. Create the Sub-tasks the same way, with `-P <story key>`.
 7. After every create, add one line to `<work>/ledger.tsv`: requirement, title, key.
-8. Show each dependency as "A blocks B". After the yes: `acli jira workitem link create --out A --in B --type Blocks --yes` (live write)
+8. Show each dependency as "A blocks B". After the yes: `acli jira workitem link create --in A --out B --type Blocks --yes` (live write); `--in` is the blocker
 9. Link the page back: add the keys to its References with `confluence-content` R3, which has its own preview and yes.
 
 One yes covers the cards shown in full in that message and nothing else. A changed card needs a new yes. The next level needs its own yes, because its parent key did not exist before. This follows `templates/intake.md`, section "Preview always".
 
 - **Expect:** a key for each row of the plan.
-- **Check:** `bash "<ops>/acli-ls.sh" --jql 'parent = <epic key>'` lists as many Stories as the plan, and `acli jira workitem link list --key A` shows each pair in the right direction.
+- **Check:** `bash "<ops>/acli-ls.sh" --jql 'parent = <epic key>'` lists as many Stories as the plan, and `acli jira workitem view A --fields description,parent,subtasks,issuelinks --json | python3 "<ops>/acli-link-check.py" -` shows each pair in the right direction and no ticket named without a link.
 - **If it fails:**
   - It stopped half way: do not run the batch again. Read the ledger, then list what exists with the check above; for the Epic use `--jql 'project = PROJ AND issuetype = Epic AND created >= -1h'`. Compare titles and create only the missing rows.
   - A create returned no key: search for the title before a retry (`jira-content` R3).

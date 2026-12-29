@@ -62,13 +62,31 @@ Environment is free text in Jira, so there is no dropdown. Offer `production / u
 
 ## Dependencies
 
-Jira records a dependency as an issue link (blocks, is blocked by, relates to, duplicates, clones), not as description text. The create payload has no link field, so create the ticket first, then link it:
+Every other ticket the description names also gets an issue link, so it shows under Linked work items on both tickets. The text keeps the reason; the link alone does not say it. This covers a Dependencies section, a related-tickets section and a key inside a sentence. Leave out the parent, its sub-tasks and the children an Epic lists: Jira already shows them.
+
+| The text says | Link |
+|---|---|
+| This ticket cannot start or finish before the other one | `Blocks`, the other ticket is the blocker |
+| The other ticket waits for this one | `Blocks`, this ticket is the blocker |
+| The same problem as the other ticket | `Duplicate` |
+| Anything else: background, same cause, earlier case | `Relates` |
+
+The create payload has no link field, so create the ticket first, then link it:
 
 ```bash
-acli jira workitem link create --out KEY-1 --in KEY-2 --type Blocks --yes
+acli jira workitem link create --in BLOCKER --out BLOCKED --type Blocks --yes
+acli jira workitem link create --out KEY-1 --in KEY-2 --type Relates --yes
 ```
 
-`--out` is the ticket that blocks and `--in` is the ticket that is blocked: the example makes KEY-1 block KEY-2. Verified live on PROJ (2026-11-24): KEY-1 then lists KEY-2 under `blocks`, and KEY-2 lists KEY-1 as `is blocked by`. Other types (`Relates`, `Duplicate`, `Cloners`) were not tested; read the type names from the site's link types before using one. This is a write: show the pair, the direction and the type, and run it only after the user confirms.
+`--in` is the ticket that blocks and `--out` is the ticket that is blocked, which is the reverse of what the flag names and acli's own success line ("A Blocks B") suggest. Read back over REST after live creates on 2026-12-25 and 2026-12-29 (acli 1.3.43); an earlier note here had it the other way round. `Relates` reads the same from both sides. `Duplicate` and `Cloners` were not tested: create one, read it back, then do the rest.
+
+This is a write, and the link also appears on the other ticket. Show each pair as "A blocks B" or "A relates to B" in the preview and create them only after the user confirms. Then read the links back, which also lists any ticket the text names without a link (exit 1):
+
+```bash
+acli jira workitem view KEY --fields description,parent,subtasks,issuelinks --json | python3 "${CLAUDE_SKILL_DIR}/../ops/scripts/acli-link-check.py" -
+```
+
+A link in the wrong direction: `acli jira workitem link delete --id <link id>` after the user confirms, then create it again.
 
 ## Not supported yet
 

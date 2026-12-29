@@ -159,7 +159,7 @@ Flags → `references/REFERENCE-detail.md` § comment.
 
 ### link
 ```bash
-acli jira workitem link create --out KEY-123 --in KEY-456 --type Blocks
+acli jira workitem link create --in KEY-123 --out KEY-456 --type Blocks   # KEY-123 blocks KEY-456: --in is the blocker
 acli jira workitem link create --from-json links.json   # --generate-json to scaffold
 acli jira workitem link type                            # list available link types
 ```

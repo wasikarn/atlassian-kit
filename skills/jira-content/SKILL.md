@@ -60,6 +60,7 @@ Write the body in **Thai** using the matching template. Wording rules for the ti
 - **Affects versions** *(Bug only)* — Only if user gives a valid version; validate or omit.
 - **Parent** — Required for a Sub-task. Optional for a Story or Task under an Epic: read it back after the create (`templates/fields.md`).
 - **Assignee** — Don't set one by default (Jira then applies the project's default assignee, which can be the project lead, not unassigned). Only set if user names one. `acli jira workitem assign --assignee` only resolves `@me`/`default`/email; a raw accountId for anyone *other than yourself* silently unassigns instead (see `atlassian-kit:ops`'s `REFERENCE.md`). When email is privacy-hidden, look the id up with `acli-rest-get.py find-user "<name>"` (`ops/SKILL.md` § "When acli can't"); pass it at create as `md2adf.sh --assignee <accountId>`, or on an existing ticket with `acli-assign.sh`. Only a create that goes through the MCP sets it there (`mcp-fallback.md`).
+- **Links** — Every other ticket the description names gets an issue link after the create: type, direction and command in [`templates/fields.md`](templates/fields.md) § Dependencies. List the pairs in the preview.
 
 ## Step 4 — Preview and confirm
 
@@ -103,6 +104,10 @@ bash "${CLAUDE_SKILL_DIR}/scripts/md2adf.sh" note.md > /tmp/note.json   # bare d
 acli jira workitem comment create --key KEY-1 --body-file /tmp/note.json
 ```
 
+### 5d — Links to the tickets the text names
+
+After a create or a description edit, create the confirmed links, then run `acli-link-check.py` ([`templates/fields.md`](templates/fields.md) § Dependencies). The job is done when it prints `named but not linked: none` and each direction is right, or the user chose to leave a pair unlinked.
+
 ## Editing an existing ticket or comment
 
 Load [`editing.md`](editing.md): description edits (the read-modify-write scripts, never a blind replace) and edits to a templated comment. Both keep the preview-and-confirm gate of Step 4.
@@ -118,7 +123,7 @@ Load [`editing.md`](editing.md): description edits (the read-modify-write script
 
 ## Output Format
 
-- **Preview:** site, project, issue type, priority, labels, assignee (if any), Thai title, rendered content, chosen backend.
+- **Preview:** site, project, issue type, priority, labels, assignee (if any), links to create (if any), Thai title, rendered content, chosen backend.
 - **Result:** issue key + URL, or comment confirmation.
 
 ## Failure Modes

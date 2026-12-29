@@ -8,6 +8,18 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.62] — 2026-12-29
+
+### Added
+
+- `jira-content`: every other ticket a description names also gets an issue link, with a table for the type, a line in the preview and a check after a create or an edit.
+- `acli-link-check.py`: lists a ticket's links and the tickets its description names without one (read-only, exit 1 when some are missing).
+
+### Fixed
+
+- `link create` with `Blocks`: `--in` is the blocker and `--out` the blocked ticket. `fields.md` and `docs/runbook.md` R3 had it reversed, so following them made links that point the wrong way.
+- `docs/runbook.md` R3 checks links with `acli-link-check.py`; `link list` prints an empty ticket column.
+
 ## [0.4.61] — 2026-12-28
 
 ### Fixed

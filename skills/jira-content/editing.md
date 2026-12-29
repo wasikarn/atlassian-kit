@@ -18,6 +18,8 @@ To sanity-check the merge logic itself with zero production contact (e.g. while 
 
 Before any full-body replace (`acli-set-desc.sh`, or `--replace-section` on a section that might carry one) on an existing ticket, count structural nodes first — `acli jira workitem view KEY --json | python3 "${CLAUDE_SKILL_DIR}/../ops/scripts/adf-node-diff.py" -`. If `table`/`expand`/`panel`/`extension` count > 0, a Markdown round-trip silently drops them (see `atlassian-kit:ops` § Description format) — edit around the affected section instead of a full-body replace.
 
+After the edit, check the links: a ticket the new text names needs an issue link too (`acli-link-check.py`, [`templates/fields.md`](templates/fields.md) § Dependencies). Put the pairs in the same preview, so one go-ahead covers the text and the links.
+
 ## Editing an existing templated comment
 
 Fixing/updating a comment that already follows one of the 4 `templates/comments.md` shapes — e.g. "แก้ comment สถานะล่าสุดให้หน่อย". **Never** hand this to acli's raw `comment update --body-adf` without going through the template first.
