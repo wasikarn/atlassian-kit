@@ -5,7 +5,7 @@ usage: gen_spec_index.py (jira | confluence-v2 | confluence-v1) [--file SPEC.jso
 
 Without --file the spec is fetched from Atlassian. The index is the only thing the spec-driven operations
 (rest_ops_spec.py) trust: operation id, method, path template, params, the top-level required body fields, flags and a
-safety tier. --check rebuilds in memory and exits 1 when the file on disk differs (a refresh is a reviewable diff).
+safety tier. --check rebuilds in memory and exits 1 when the operations on disk differ (a refresh is a reviewable diff).
 Descriptions and examples are dropped on purpose so the files stay small."""
 
 import json
@@ -143,23 +143,23 @@ def main(argv, fetch=None):
     index = build(spec, cfg)
     out = pathlib.Path(opts.get("--out", DATA / cfg.out))
     text = dump(index)
-    if "--check" in opts:
-        if out.exists() and out.read_text() == text:
-            print("index is current")
-            return 0
-        print(f"FATAL: {out} differs from the spec", file=sys.stderr)
-        return 1
     try:
         old = json.loads(out.read_text())["ops"] if out.exists() else {}
     except (ValueError, KeyError, TypeError):
         print(f"FATAL: {out} exists and is not an operation index; nothing written", file=sys.stderr)
         return 1
+    new = index["ops"]
+    delta = (f"{len(set(new) - set(old))} added, {len(set(old) - set(new))} removed, "
+             f"{sum(1 for k in new if k in old and new[k] != old[k])} changed")
+    if "--check" in opts:  # operations only: the spec's version string changes with every Atlassian build
+        if new == old:
+            print("index is current")
+            return 0
+        print(f"FATAL: {out} differs from the spec: {delta}", file=sys.stderr)
+        return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
-    new = index["ops"]
-    changed = sum(1 for k in new if k in old and new[k] != old[k])
-    print(f"{out}: {len(new)} operations ({len(set(new) - set(old))} added, {len(set(old) - set(new))} removed, "
-          f"{changed} changed), {len(text)} bytes")
+    print(f"{out}: {len(new)} operations ({delta}), {len(text)} bytes")
     return 0
 
 

@@ -16,5 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: for s in jira confluence-v2 confluence-v1; do python3 skills/ops/scripts/gen_spec_index.py "$s" || exit 1; done
-      - run: git diff --stat --exit-code
+      - run: |
+          fail=0
+          for s in jira confluence-v2 confluence-v1; do python3 skills/ops/scripts/gen_spec_index.py "$s" --check || fail=1; done
+          exit $fail

@@ -8,6 +8,12 @@ Pre-`1.0.0`: breaking changes may land in any `0.x` release.
 This file starts at `0.1.18` — releases before that predate the changelog. See
 `git log` for the full history back to `0.1.0`.
 
+## [0.4.65] — 2026-12-29
+
+### Changed
+
+- `gen_spec_index.py --check` compares the operations only and prints how many were added, removed or changed; a new version string in the spec no longer counts. A weekly workflow runs it for the three indexes.
+
 ## [0.4.64] — 2026-12-29
 
 ### Fixed
